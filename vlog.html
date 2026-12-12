@@ -3,57 +3,96 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Влог — PARAGMATIK</title>
-<meta name="description" content="Влог о том, как я работаю с ИИ: задачи, ошибки, выводы. Первая запись — экранный ролик.">
+<title>Влог — студия PARAGMATIK</title>
+<meta name="description" content="Влог в виде экрана студии: карта проекта, босс-файт и лента правок по дням.">
 <meta name="theme-color" content="#050807">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Влог — PARAGMATIK">
-<meta property="og:description" content="Как я работаю с ИИ: задачи, ошибки, выводы.">
+<meta property="og:title" content="Влог — студия PARAGMATIK">
+<meta property="og:description" content="Экран студии: карта проекта и лента правок.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='14' fill='%23050807'/%3E%3Ctext x='50' y='70' font-family='Consolas,monospace' font-size='54' fill='%236ef2a0' text-anchor='middle'%3E%3E%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <style>
-  .clip { display: grid; grid-template-columns: 320px 1fr; gap: 22px; align-items: start; }
-  .clip__frame {
-    position: relative; aspect-ratio: 9 / 16; border: 1px solid var(--line); border-radius: 6px;
-    overflow: hidden; background: #020604;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 30px var(--acc-soft);
+  .studio { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; align-items: stretch; }
+  .studio__map {
+    position: relative; min-height: 460px; overflow: hidden;
+    background:
+      radial-gradient(60% 60% at 50% 45%, rgba(110, 242, 160, 0.05), transparent 70%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0 1px, transparent 1px 34px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0 1px, transparent 1px 34px);
   }
-  .clip__frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .clip__frame::after {
+  .studio__map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .studio__map line { stroke: rgba(110, 242, 160, 0.35); stroke-width: 1; stroke-dasharray: 4 6; animation: dash 9s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -100; } }
+
+  .node {
+    position: absolute; transform: translate(-50%, -50%);
+    font: inherit; font-size: 12px; letter-spacing: 0.08em; text-transform: lowercase;
+    color: var(--txt); background: rgba(6, 14, 11, 0.92);
+    border: 1px solid var(--line); border-radius: 4px; padding: 9px 13px;
+    cursor: pointer; transition: all 0.25s; white-space: nowrap;
+    box-shadow: 0 0 0 0 rgba(110, 242, 160, 0);
+  }
+  .node::before {
+    content: ""; position: absolute; left: -4px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px;
+    border-radius: 50%; background: var(--acc); box-shadow: 0 0 10px var(--acc);
+    opacity: 0.8; animation: nodePulse 3s infinite;
+  }
+  .node:hover, .node.is-on { border-color: var(--acc-line); color: var(--acc); box-shadow: 0 0 24px var(--acc-soft); }
+  .node small { display: block; color: var(--dim); font-size: 10px; letter-spacing: 0.04em; margin-top: 2px; }
+  @keyframes nodePulse { 0%,100% { opacity: 0.85; } 50% { opacity: 0.35; } }
+
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tabs button {
+    font: inherit; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+    background: transparent; border: 1px solid var(--line); color: var(--dim);
+    padding: 6px 10px; border-radius: 3px; transition: all 0.2s;
+  }
+  .tabs button:hover { color: var(--txt); border-color: var(--acc-line); }
+  .tabs button.is-on { color: var(--acc); border-color: var(--acc-line); background: var(--acc-soft); }
+
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .panel-head h2 { margin: 0; font-size: 15px; letter-spacing: 0.04em; }
+  .pause { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--warn); border: 1px solid rgba(255,196,107,0.4); border-radius: 999px; padding: 2px 8px; }
+
+  .preview {
+    position: relative; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 4px;
+    overflow: hidden; background: #020604; margin-bottom: 14px; cursor: pointer;
+  }
+  .preview video { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.85; }
+  .preview::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px);
-    opacity: 0.5;
+    background: repeating-linear-gradient(180deg, rgba(0,0,0,0.18) 0 1px, transparent 1px 3px);
   }
-  .clip__frame::before {
-    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
-    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(110, 242, 160, 0.06);
+  .preview__play {
+    position: absolute; inset: 0; margin: auto; width: 46px; height: 46px; z-index: 2;
+    border-radius: 50%; border: 1px solid var(--acc-line); background: rgba(4, 10, 7, 0.7);
+    color: var(--acc); cursor: pointer; font-size: 15px; transition: all 0.2s;
   }
-  .clip__play {
-    position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; z-index: 3;
-    border-radius: 50%; border: 1px solid var(--acc-line); cursor: pointer;
-    background: rgba(5, 12, 9, 0.72); color: var(--acc); font-size: 22px; line-height: 1;
-    display: flex; align-items: center; justify-content: center;
-    transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
-    backdrop-filter: blur(4px);
+  .preview:hover .preview__play { box-shadow: 0 0 24px var(--acc-soft); transform: scale(1.06); }
+  .preview.is-playing .preview__play { opacity: 0; }
+
+  .feed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; max-height: 268px; overflow: auto; }
+  .feed li {
+    border-left: 1px solid var(--line); padding: 0 0 14px 14px; position: relative;
+    animation: cardIn 0.5s both;
   }
-  .clip__play:hover { transform: scale(1.06); box-shadow: 0 0 30px var(--acc-soft); }
-  .clip.is-playing .clip__play { opacity: 0; pointer-events: none; }
-  .clip__ui {
-    position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
-    display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px;
-    background: linear-gradient(180deg, transparent, rgba(2, 6, 4, 0.85));
-    font-size: 11px; color: var(--txt);
+  .feed li::before {
+    content: ""; position: absolute; left: -3px; top: 6px; width: 5px; height: 5px; border-radius: 50%;
+    background: var(--acc); box-shadow: 0 0 8px var(--acc);
   }
-  .clip__bar { flex: 1; height: 4px; background: rgba(255, 255, 255, 0.12); border-radius: 2px; cursor: pointer; overflow: hidden; }
-  .clip__bar i { display: block; height: 100%; width: 0; background: var(--acc); box-shadow: 0 0 10px var(--acc); }
-  .clip__time { letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
-  .clip__sound { background: none; border: 0; color: var(--acc); cursor: pointer; font: inherit; font-size: 11px; letter-spacing: 0.06em; }
-  .clip__text h3 { margin: 0 0 8px; font-size: 18px; }
-  .clip__text p { margin: 0 0 10px; color: var(--dim); font-size: 14px; }
-  .clip__meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-  @media (max-width: 720px) {
-    .clip { grid-template-columns: 1fr; }
-    .clip__frame { max-width: 300px; margin: 0 auto; }
+  .feed time { display: block; font-size: 10px; letter-spacing: 0.1em; color: var(--dim); text-transform: uppercase; margin-bottom: 3px; }
+  .feed p { margin: 0; font-size: 13px; color: #c8dbd1; }
+  .feed b { color: var(--acc); font-weight: 500; }
+
+  .counters { display: flex; gap: 16px; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 11px; color: var(--dim); letter-spacing: 0.06em; }
+  .counters b { color: var(--acc); font-size: 13px; }
+
+  @media (max-width: 900px) {
+    .studio { grid-template-columns: 1fr; }
+    .studio__map { min-height: 380px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .studio__map line, .node::before { animation: none; }
   }
 </style>
 </head>
@@ -77,38 +116,70 @@
 <main id="main">
   <section class="hero hero--page">
     <div class="wrap">
-      <p class="prompt"><i aria-hidden="true"></i> log stream · 1 record</p>
+      <p class="prompt"><i aria-hidden="true"></i> studio hall · project paused</p>
       <h1 class="page-title">Влог</h1>
-      <p class="typed" data-typed="как я работаю с ии: что поручаю модели, где проверяю и что из этого выходит."></p>
+      <p class="typed" data-typed="не лента постов, а экран студии: карта проекта, босс-файт и правки по дням."></p>
       <div class="hero__meta">
-        <span class="chip">записей: <b>1</b></span>
-        <span class="chip">формат: <b>видео + заметки</b></span>
+        <span class="chip">режим: <b>студия</b></span>
+        <span class="chip">статус: <b>на паузе</b></span>
+        <span class="chip">задач закрыто: <b id="jobsDone">4</b></span>
       </div>
     </div>
   </section>
 
   <section>
     <div class="wrap">
-      <div class="panel">
-        <div class="clip" id="clip">
-          <div class="clip__frame">
-            <video id="clipVideo" src="vlog/01.mp4" playsinline preload="metadata"></video>
-            <button class="clip__play" id="clipPlay" type="button" aria-label="Воспроизвести видео">▶</button>
-            <div class="clip__ui">
-              <span class="clip__time" id="clipTime">0:00 / 0:11</span>
-              <div class="clip__bar" id="clipBar" role="slider" aria-label="Позиция видео" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i id="clipFill"></i></div>
-              <button class="clip__sound" id="clipSound" type="button">звук: выкл</button>
+      <div class="tabs" role="group" aria-label="Разделы студии">
+        <button type="button" data-tab="hall" class="is-on">студия</button>
+        <button type="button" data-tab="code">код</button>
+        <button type="button" data-tab="levels">уровни</button>
+        <button type="button" data-tab="settings">настройки</button>
+      </div>
+
+      <div class="studio">
+        <div class="panel studio__map" id="map">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="22" y1="30" x2="52" y2="46" />
+            <line x1="52" y1="46" x2="78" y2="30" />
+            <line x1="52" y1="46" x2="34" y2="72" />
+            <line x1="52" y1="46" x2="74" y2="70" />
+            <line x1="34" y1="72" x2="74" y2="70" />
+          </svg>
+
+          <button class="node" type="button" style="left:22%;top:30%" data-node="code">код<small>правила и логика</small></button>
+          <button class="node is-on" type="button" style="left:52%;top:46%" data-node="hall">студия<small>текущий проект</small></button>
+          <button class="node" type="button" style="left:78%;top:30%" data-node="levels">уровни<small>сцены и арены</small></button>
+          <button class="node" type="button" style="left:34%;top:72%" data-node="tests">тесты<small>бот-игрок</small></button>
+          <button class="node" type="button" style="left:74%;top:70%" data-node="build">билд<small>сборка и ссылки</small></button>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="field-label" style="margin-bottom:4px">проект</div>
+              <h2>PARAGOMNIA — босс-файт</h2>
             </div>
+            <span class="pause">на паузе</span>
           </div>
-          <div class="clip__text">
-            <div class="clip__meta">
-              <span class="tag">запись 01</span>
-              <span class="chip">13.12.2026</span>
-              <span class="chip">11 сек · 1080×1920</span>
-            </div>
-            <h3>как выглядит рабочий процесс</h3>
-            <p>Короткий экранный ролик: панель проекта, босс-файт и заметки по правкам. Именно так я и работаю — сначала разбираю задачу на шаги, потом собираю с ИИ и отдельно проверяю, что получилось.</p>
-            <p>Что видно в кадре: состояние проекта, сцена боя, список фиксов с датами и счётчик закрытых задач. Дальше буду записывать такие разборы по каждой крупной задаче — что просил, что вышло, что пришлось переделывать руками.</p>
+
+          <div class="preview" id="preview">
+            <video id="pv" src="vlog/01.mp4" playsinline preload="metadata" muted></video>
+            <button class="preview__play" id="pvPlay" type="button" aria-label="Показать процесс">▶</button>
+          </div>
+
+          <div class="field-label" style="margin-bottom:8px">лента правок</div>
+          <ul class="feed" id="feed">
+            <li style="animation-delay:0ms"><time>13.12</time><p><b>запись 01.</b> экран студии: проект, сцена боя и лента правок — как это выглядит в работе.</p></li>
+            <li style="animation-delay:70ms"><time>12.12</time><p>камень вокруг арены босса больше не висит в воздухе — поставил по земле.</p></li>
+            <li style="animation-delay:140ms"><time>11.12</time><p><b>фикс.</b> дверь таверны выталкивала героя сквозь пол; камера в бою тоже уезжала — поправил.</p></li>
+            <li style="animation-delay:210ms"><time>10.12</time><p>тест-бот теперь проходит бой с Warden как игрок и дожидается финальной сцены.</p></li>
+            <li style="animation-delay:280ms"><time>09.12</time><p><b>арт.</b> атаки Stone Warden пересобраны вручную, меч стал цельным.</p></li>
+          </ul>
+
+          <div class="counters">
+            <span>задач закрыто: <b id="done">4</b></span>
+            <span>связей: <b>5</b></span>
+            <span>сцена: <b>arena_02</b></span>
           </div>
         </div>
       </div>
@@ -118,9 +189,9 @@
   <section>
     <div class="wrap">
       <div class="panel">
-        <h3 style="margin:0 0 8px;font-size:15px;letter-spacing:.04em;text-transform:uppercase">что дальше</h3>
-        <p style="margin:0 0 10px;color:var(--dim);font-size:14px">Раздел будет наполняться: одна запись — одна задача. Без «секретных промптов» и обещаний, что модель сделает всё сама.</p>
-        <p style="margin:0;color:var(--dim);font-size:14px">Хочешь разбор по своей теме — напиши: <a href="mailto:kyky44282@gmail.com">kyky44282@gmail.com</a> или <a href="https://t.me/JackDaniels1875" target="_blank" rel="noopener">@JackDaniels1875</a>.</p>
+        <h3 style="margin:0 0 8px;font-size:15px;letter-spacing:.04em;text-transform:uppercase">как читать этот экран</h3>
+        <p style="margin:0 0 8px;color:var(--dim);font-size:14px">Слева — карта проекта: узлы связаны между собой, красная точка на узле значит, что там есть работа. Справа — то, что происходит в выбранном узле: превью, лента правок по дням и счётчики.</p>
+        <p style="margin:0;color:var(--dim);font-size:14px">Дальше лента будет пополняться по мере работы: одна строка — одна правка или проверка. Без «секретных промптов» и обещаний, что модель сделает всё сама.</p>
       </div>
     </div>
   </section>
@@ -128,71 +199,54 @@
 
 <div class="statusbar">
   <div class="wrap statusbar__inner">
-    <span><b>PARAGMATIK</b> · влог</span>
-    <span>запись 01 · <span id="clock">--:--</span></span>
+    <span><b>PARAGMATIK</b> · студия</span>
+    <span>проект на паузе · <span id="clock">--:--</span></span>
   </div>
 </div>
 
 <script src="app.js"></script>
 <script>
 (function () {
-  var wrap = document.getElementById('clip');
-  if (!wrap) return;
-  var video = document.getElementById('clipVideo');
-  var play = document.getElementById('clipPlay');
-  var bar = document.getElementById('clipBar');
-  var fill = document.getElementById('clipFill');
-  var time = document.getElementById('clipTime');
-  var sound = document.getElementById('clipSound');
+  var tabs = document.querySelectorAll('.tabs button');
+  var nodes = document.querySelectorAll('.node');
 
-  function fmt(s) {
-    if (!isFinite(s)) return '0:00';
-    var m = Math.floor(s / 60);
-    var sec = Math.floor(s % 60);
-    return m + ':' + (sec < 10 ? '0' + sec : sec);
+  function activate(kind) {
+    tabs.forEach(function (t) { t.classList.toggle('is-on', t.getAttribute('data-tab') === kind); });
+    nodes.forEach(function (n) { n.classList.toggle('is-on', n.getAttribute('data-node') === kind); });
   }
 
-  function sync() {
-    var d = video.duration || 11;
-    var p = Math.min(100, (video.currentTime / d) * 100);
-    fill.style.width = p + '%';
-    bar.setAttribute('aria-valuenow', Math.round(p));
-    time.textContent = fmt(video.currentTime) + ' / ' + fmt(d);
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { activate(t.getAttribute('data-tab')); });
+  });
+
+  nodes.forEach(function (n) {
+    n.addEventListener('click', function () { activate(n.getAttribute('data-node')); });
+  });
+
+  var preview = document.getElementById('preview');
+  var video = document.getElementById('pv');
+  var play = document.getElementById('pvPlay');
+
+  function toggle() {
+    if (video.paused) { video.play(); preview.classList.add('is-playing'); }
+    else { video.pause(); preview.classList.remove('is-playing'); }
   }
 
-  play.addEventListener('click', function () {
-    video.play();
-  });
-
-  video.addEventListener('click', function () {
-    if (video.paused) video.play(); else video.pause();
-  });
-
-  video.addEventListener('play', function () { wrap.classList.add('is-playing'); });
-  video.addEventListener('pause', function () { wrap.classList.remove('is-playing'); });
-  video.addEventListener('timeupdate', sync);
-  video.addEventListener('loadedmetadata', sync);
-  video.addEventListener('ended', function () { wrap.classList.remove('is-playing'); });
-
-  function seek(e) {
-    var r = bar.getBoundingClientRect();
-    var x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
-    var p = Math.max(0, Math.min(1, x / r.width));
-    if (isFinite(video.duration)) video.currentTime = p * video.duration;
+  if (preview && video) {
+    preview.addEventListener('click', toggle);
+    video.addEventListener('ended', function () { preview.classList.remove('is-playing'); });
   }
 
-  bar.addEventListener('click', seek);
-  bar.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowRight') video.currentTime = Math.min(video.duration, video.currentTime + 1);
-    if (e.key === 'ArrowLeft') video.currentTime = Math.max(0, video.currentTime - 1);
-  });
-
-  sound.addEventListener('click', function () {
-    video.muted = !video.muted;
-    sound.textContent = 'звук: ' + (video.muted ? 'выкл' : 'вкл');
-  });
-
-  sync();
+  var done = document.getElementById('done');
+  if (done) {
+    var target = parseInt(done.textContent, 10) || 0;
+    var current = 0;
+    var timer = setInterval(function () {
+      current += 1;
+      done.textContent = current;
+      if (current >= target) clearInterval(timer);
+    }, 220);
+  }
 })();
 </script>
 </body>
