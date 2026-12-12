@@ -268,10 +268,10 @@
   }
 
   function project(p) {
-    var cyw = Math.cos(yaw), syw = Math.sin(yaw);
+    var cyw = _cyw, syw = _syw;
     var x1 = p.x * cyw - p.z * syw;
     var z1 = p.x * syw + p.z * cyw;
-    var cxp = Math.cos(pitch), sxp = Math.sin(pitch);
+    var cxp = _cxp, sxp = _sxp;
     var y1 = p.y * cxp - z1 * sxp;
     var z2 = p.y * sxp + z1 * cxp;
     var depth = z2 + camDist;
@@ -295,15 +295,16 @@
     g.fillRect(0, 0, s, s);
     return gc;
   })();
-  var lastFrame = 0;
+  var _cyw = 1, _syw = 0, _cxp = 1, _sxp = 0, _lastT = 0, tipNode = null;
   function draw(now) {
-    if (now - lastFrame < 33) { requestAnimationFrame(draw); return; }
-    lastFrame = now;
+    var dt = Math.min(0.05, (now - (_lastT || now)) / 1000);
+    _lastT = now;
+    _cyw = Math.cos(yaw); _syw = Math.sin(yaw); _cxp = Math.cos(pitch); _sxp = Math.sin(pitch);
     var t = (now - t0) / 1000;
     ctx.clearRect(0, 0, W, H);
 
     if (!dragging && !focusNode) yaw += yawSpeed;
-    camDist += (zoomTarget - camDist) * 0.08;
+    camDist += (zoomTarget - camDist) * Math.min(1, dt * 7);
 
     if (focusNode) {
       var len = Math.hypot(focusNode.x, focusNode.y, focusNode.z) || 1;
@@ -386,15 +387,19 @@
     });
 
     if (hovered) {
+      if (hovered !== tipNode) {
+        tip.textContent = hovered.data.title;
+        var sm = document.createElement('small');
+        sm.textContent = hovered.data.kind;
+        tip.appendChild(sm);
+        tipNode = hovered;
+      }
       tip.classList.add('is-on');
       tip.style.left = hovered._sx + 'px';
       tip.style.top = hovered._sy + 'px';
-      tip.textContent = hovered.data.title;
-      var sm = document.createElement('small');
-      sm.textContent = hovered.data.kind;
-      tip.appendChild(sm);
-    } else {
+    } else if (tipNode) {
       tip.classList.remove('is-on');
+      tipNode = null;
     }
 
     requestAnimationFrame(draw);
