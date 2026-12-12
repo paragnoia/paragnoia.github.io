@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Вселенная PARAGMATIK</title>
-<meta name="description" content="Интерактивная 3D-карта: работы, книги, идеи и связи между ними. Поиск и локальный ассистент.">
+<meta name="description" content="Интерактивная 3D-карта: работы, книги, идеи и связи. Поиск по узлам, живые идеи из базы.">
 <meta name="theme-color" content="#040a07">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='14' fill='%23040a07'/%3E%3Ctext x='50' y='70' font-family='Consolas,monospace' font-size='54' fill='%236ef2a0' text-anchor='middle'%3E%3E%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <style>
   body.universe { overflow: hidden; }
-  body.universe::after { opacity: 0.18; }
+  body.universe::after { opacity: 0.16; }
 
   .stage { position: relative; height: calc(100vh - 64px - 34px); min-height: 520px; overflow: hidden; background: radial-gradient(1200px 800px at 50% 40%, #07130d, #030806 70%); }
   .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
@@ -20,22 +20,43 @@
   .hud__top { position: absolute; top: 18px; left: 22px; right: 22px; display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
   .hud__title { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); }
   .hud__title b { display: block; color: var(--txt); font-size: 15px; letter-spacing: 0.08em; margin-top: 4px; text-transform: none; }
-  .hud__tools { display: flex; gap: 8px; align-items: center; pointer-events: auto; }
-  .search { display: flex; align-items: center; gap: 6px; background: rgba(4, 10, 7, 0.8); border: 1px solid var(--line); border-radius: 3px; padding: 0 8px 0 10px; }
-  .search input { border: 0; background: none; color: var(--txt); font: inherit; font-size: 12px; padding: 9px 0; width: 170px; outline: none; }
+
+  .hud__tools { display: flex; gap: 8px; align-items: flex-start; pointer-events: auto; position: relative; }
+  .search { display: flex; align-items: center; gap: 6px; background: rgba(4, 10, 7, 0.86); border: 1px solid var(--line); border-radius: 3px; padding: 0 8px 0 10px; transition: border-color 0.2s, box-shadow 0.2s; }
+  .search:focus-within { border-color: var(--acc-line); box-shadow: 0 0 22px var(--acc-soft); }
+  .search input { border: 0; background: none; color: var(--txt); font: inherit; font-size: 12px; padding: 10px 0; width: 190px; outline: none; }
   .search button { background: none; border: 0; color: var(--acc); cursor: pointer; font: inherit; font-size: 12px; padding: 4px 2px; }
-  .hud__hint { position: absolute; left: 22px; bottom: 16px; font-size: 11px; letter-spacing: 0.06em; color: var(--dim); max-width: 46%; }
-  .hud__stats { position: absolute; right: 22px; bottom: 16px; font-size: 11px; letter-spacing: 0.08em; color: var(--dim); text-align: right; }
-  .hud__stats b { color: var(--acc); }
+
+  .results {
+    position: absolute; top: 44px; right: 0; width: 300px; max-height: 320px; overflow: auto;
+    background: rgba(5, 13, 10, 0.97); border: 1px solid var(--line); border-radius: 4px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); display: none; z-index: 9;
+  }
+  .results.is-open { display: block; }
+  .results button {
+    display: flex; align-items: center; gap: 9px; width: 100%; text-align: left;
+    background: none; border: 0; color: var(--txt); font: inherit; font-size: 12.5px;
+    padding: 9px 11px; cursor: pointer; border-bottom: 1px solid var(--line-soft); transition: background 0.15s;
+  }
+  .results button:last-child { border-bottom: 0; }
+  .results button:hover, .results button.is-sel { background: var(--acc-soft); }
+  .results i { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; }
+  .results small { margin-left: auto; color: var(--dim); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .results .none { padding: 12px; color: var(--dim); font-size: 12px; }
+
+  .legend { position: absolute; right: 22px; bottom: 16px; display: flex; gap: 14px; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .hud__hint { position: absolute; left: 22px; bottom: 16px; font-size: 11px; letter-spacing: 0.06em; color: var(--dim); }
 
   .tip {
     position: absolute; pointer-events: none; z-index: 6; transform: translate(-50%, -140%);
-    background: rgba(4, 12, 9, 0.94); border: 1px solid var(--acc-line); border-radius: 3px;
+    background: rgba(4, 12, 9, 0.95); border: 1px solid var(--acc-line); border-radius: 3px;
     padding: 6px 9px; font-size: 11px; letter-spacing: 0.06em; color: var(--txt); white-space: nowrap;
     opacity: 0; transition: opacity 0.15s; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
   }
   .tip.is-on { opacity: 1; }
-  .tip small { display: block; color: var(--dim); font-size: 10px; }
+  .tip small { display: block; font-size: 10px; opacity: 0.7; }
 
   .modal {
     position: absolute; top: 78px; right: 22px; width: min(360px, calc(100vw - 44px)); z-index: 8;
@@ -46,7 +67,7 @@
   }
   .modal.is-open { transform: none; opacity: 1; pointer-events: auto; }
   .modal h2 { margin: 0 0 4px; font-size: 16px; }
-  .modal .kind { font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--acc); }
+  .modal .kind { font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; }
   .modal p { margin: 10px 0 0; font-size: 13px; color: #c6d9cf; }
   .modal dl { margin: 12px 0 0; font-size: 12px; }
   .modal .row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-top: 1px solid var(--line-soft); }
@@ -55,34 +76,13 @@
   .modal__actions { display: flex; gap: 8px; margin-top: 14px; }
   .modal__x { position: absolute; top: 10px; right: 10px; }
 
-  .chat {
-    position: absolute; left: 22px; top: 78px; width: min(330px, calc(100vw - 44px)); z-index: 8;
-    background: rgba(6, 14, 11, 0.94); border: 1px solid var(--line); border-radius: 6px;
-    display: flex; flex-direction: column; max-height: 62%;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.55);
-  }
-  .chat__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
-  .chat__head b { color: var(--acc); font-weight: 500; letter-spacing: 0.1em; }
-  .chat__log { padding: 10px 12px; overflow: auto; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; }
-  .msg { max-width: 92%; padding: 7px 10px; border-radius: 4px; line-height: 1.5; animation: fadeUp 0.3s both; }
-  .msg--bot { background: rgba(110, 242, 160, 0.07); border: 1px solid var(--line); color: #cfe0d6; align-self: flex-start; }
-  .msg--me { background: var(--acc-soft); border: 1px solid var(--acc-line); color: var(--txt); align-self: flex-end; }
-  .chat__form { display: flex; gap: 6px; padding: 10px; border-top: 1px solid var(--line); }
-  .chat__form input { flex: 1; background: #040c08; border: 1px solid var(--line); border-radius: 3px; color: var(--txt); font: inherit; font-size: 12px; padding: 8px 9px; outline: none; }
-  .chat__form input:focus { border-color: var(--acc-line); }
-  .chat__form button { font: inherit; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; background: var(--acc-soft); border: 1px solid var(--acc-line); color: var(--acc); border-radius: 3px; padding: 0 10px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 10px; }
-  .chips button { font: inherit; font-size: 10px; letter-spacing: 0.06em; cursor: pointer; background: none; border: 1px dashed var(--line); color: var(--dim); border-radius: 999px; padding: 3px 8px; }
-  .chips button:hover { color: var(--acc); border-color: var(--acc-line); }
-
   @media (max-width: 820px) {
-    .stage { height: calc(100vh - 64px - 34px); min-height: 460px; }
-    .hud__hint { display: none; }
-    .search input { width: 110px; }
-    .chat { left: 12px; right: 12px; width: auto; top: auto; bottom: 44px; max-height: 44%; }
+    .stage { min-height: 460px; }
+    .hud__hint, .legend { display: none; }
+    .search input { width: 120px; }
+    .results { width: 240px; }
     .modal { left: 12px; right: 12px; width: auto; top: auto; bottom: 44px; }
     .hud__top { left: 12px; right: 12px; }
-    .hud__stats { display: none; }
   }
 </style>
 </head>
@@ -109,28 +109,14 @@
 
   <div class="hud">
     <div class="hud__top">
-      <div class="hud__title">карта вселенной<b>работы · книги · идеи</b></div>
+      <div class="hud__title" id="hudTitle">карта вселенной<b>работы · книги · идеи</b></div>
       <div class="hud__tools">
-        <div class="search">
-          <input type="search" id="q" placeholder="поиск узла" aria-label="Поиск по узлам">
+        <div class="search" role="search">
+          <input type="search" id="q" placeholder="поиск узла" aria-label="Поиск по узлам" autocomplete="off">
           <button type="button" id="qBtn" aria-label="Найти">↵</button>
         </div>
         <button class="icon-btn" type="button" id="reset" aria-label="Сбросить камеру">сброс</button>
-      </div>
-    </div>
-
-    <div class="chat" id="chatBox">
-      <div class="chat__head"><span>ассистент · <b>локальный</b></span><span id="chatToggle" style="pointer-events:auto;cursor:pointer">_</span></div>
-      <div class="chat__log" id="chatLog"></div>
-      <form class="chat__form" id="chatForm">
-        <input type="text" id="chatInput" placeholder="спроси про работы, книги, идеи" autocomplete="off">
-        <button type="submit">→</button>
-      </form>
-      <div class="chips" id="chips">
-        <button type="button">что тут есть?</button>
-        <button type="button">покажи работы</button>
-        <button type="button">какие книги?</button>
-        <button type="button">как заказать?</button>
+        <div class="results" id="results" role="listbox" aria-label="Результаты поиска"></div>
       </div>
     </div>
 
@@ -146,35 +132,45 @@
       </div>
     </div>
 
-    <div class="hud__hint">тащи мышью — вращение · колесо — глубина · клик по узлу — детали · / — поиск</div>
-    <div class="hud__stats"><b id="statNodes">0</b> узлов · <b id="statLinks">0</b> связей · <b id="statStars">0</b> частиц</div>
+    <div class="hud__hint">тащи — вращение · колесо — глубина · клик — детали · / — поиск</div>
+    <div class="legend">
+      <span><i style="background:#6ef2a0"></i>работы</span>
+      <span><i style="background:#ffc46b"></i>книги</span>
+      <span><i style="background:#7ad7ff"></i>идеи</span>
+      <span><i style="background:#c8b6ff"></i>разделы</span>
+    </div>
   </div>
 </main>
 
 <div class="statusbar">
   <div class="wrap statusbar__inner">
     <span><b>PARAGMATIK</b> · вселенная</span>
-    <span>интерактивная карта · <span id="clock">--:--</span></span>
+    <span><span id="statNodes">0</span> узлов · <span id="statLinks">0</span> связей · <span id="clock">--:--</span></span>
   </div>
 </div>
 
 <script src="app.js"></script>
 <script>
 (function () {
+  var COLORS = {
+    'работа': '#6ef2a0', 'книга': '#ffc46b', 'разделы': '#c8b6ff', 'идеи': '#7ad7ff',
+    'идея': '#7ad7ff', 'запрос': '#ff9ad5'
+  };
+
   var DATA = [
     { id: 'paragomnia', kind: 'работа', title: 'PARAGOMNIA / CyberSiege', desc: 'Учебная игра-тренажёр по кибербезопасности на Python: уроки, квизы, миссии и режим преподавателя.', link: 'index.html#works', meta: { стек: 'Python · Tkinter', год: '2026' } },
     { id: 'kino', kind: 'работа', title: 'Кино для двоих', desc: 'Совместный плеер для пар: двое смотрят один фильм без подписок и стримингов.', link: 'index.html#works', meta: { формат: 'pet-проект', год: '2026' } },
     { id: 'tweaker', kind: 'работа', title: 'Roblox Tweaker', desc: 'Инструмент на Python + Tkinter: FPS, графика, FastFlags, профили настроек и бэкапы.', link: 'index.html#works', meta: { стек: 'Python · Tkinter', год: '2026' } },
-    { id: 'site', kind: 'работа', title: 'Этот сайт', desc: 'Портфолио и дневник в стиле старой консоли: влог-вселенная, кибербиблиотека и стена идей.', link: 'index.html', meta: { стек: 'HTML · CSS · JS', год: '2026' } },
+    { id: 'site', kind: 'работа', title: 'Этот сайт', desc: 'Портфолио и дневник в стиле старой консоли: вселенная, кибербиблиотека и стена идей.', link: 'index.html', meta: { стек: 'HTML · CSS · JS', год: '2026' } },
 
     { id: 'sicp', kind: 'книга', title: 'SICP', desc: 'Структура и интерпретация компьютерных программ: как из простых правил вырастают большие программы.', link: 'library.html', meta: { тема: 'код', прогресс: '0%' } },
     { id: 'ddia', kind: 'книга', title: 'Data-Intensive Applications', desc: 'Клеппман: хранение и движение данных, репликация, шардирование, компромиссы распределённых систем.', link: 'library.html', meta: { тема: 'код', прогресс: '40%' } },
     { id: 'kahneman', kind: 'книга', title: 'Думай медленно… решай быстро', desc: 'Канеман: два режима мышления и искажения, из-за которых уверенность не равна точности.', link: 'library.html', meta: { тема: 'психология', прогресс: '60%' } },
     { id: 'transformer', kind: 'книга', title: 'Attention Is All You Need', desc: 'Статья, которая ввела трансформер: внимание без рекуррентности.', link: 'library.html', meta: { тема: 'ии', прогресс: '100%' } },
 
-    { id: 'ideas', kind: 'идеи', title: 'Стена идей', desc: 'Анонимные идеи на 7 дней и запросы на 90 дней со статусами: открыт → в обработке → закрыт.', link: 'ideas.html', meta: { срок: '7 / 90 дней', база: 'Supabase' } },
-    { id: 'library', kind: 'раздел', title: 'Кибербиблиотека', desc: 'Полка с книгами по коду, ИИ и психологии и читалкой с разбором по разделам.', link: 'library.html', meta: { книг: '10' } },
-    { id: 'order', kind: 'раздел', title: 'Работы под заказ', desc: 'Сайты, парсеры, автоматизация, разбор задач по ИИ. Контакты: почта, telegram, discord.', link: 'index.html#order', meta: { статус: 'открыт' } }
+    { id: 'ideas', kind: 'разделы', title: 'Стена идей', desc: 'Анонимные идеи на 7 дней и запросы на 90 дней со статусами: открыт → в обработке → закрыт.', link: 'ideas.html', meta: { срок: '7 / 90 дней', база: 'Supabase' } },
+    { id: 'library', kind: 'разделы', title: 'Кибербиблиотека', desc: 'Полка с книгами по коду, ИИ и психологии и читалкой с разбором по разделам.', link: 'library.html', meta: { книг: '10' } },
+    { id: 'order', kind: 'разделы', title: 'Работы под заказ', desc: 'Сайты, парсеры, автоматизация, разбор задач по ИИ. Контакты: почта, telegram, discord.', link: 'index.html#order', meta: { статус: 'открыт' } }
   ];
 
   var LINKS = [
@@ -192,39 +188,58 @@
   var mDesc = document.getElementById('mDesc');
   var mMeta = document.getElementById('mMeta');
   var mLink = document.getElementById('mLink');
-  var mFocus = document.getElementById('mFocus');
+  var results = document.getElementById('results');
+  var qInput = document.getElementById('q');
 
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
   var W = 0, H = 0, cx = 0, cy = 0;
 
-  var yaw = 0.6, pitch = -0.25, camDist = 620, fov = 820;
-  var zoomTarget = 620;
+  var yaw = 0.6, pitch = -0.25, camDist = 620, fov = 820, zoomTarget = 620;
   var yawSpeed = reduce ? 0 : 0.0007;
-  var dragging = false, lastX = 0, lastY = 0, lastMove = 0;
-  var hovered = null, active = null;
-  var focusNode = null;
+  var dragging = false, lastX = 0, lastY = 0;
+  var hovered = null, active = null, focusNode = null;
 
-  var nodes = DATA.map(function (d, i) {
-    var phi = Math.acos(1 - 2 * (i + 0.5) / DATA.length);
-    var theta = Math.PI * (1 + Math.sqrt(5)) * i;
-    var r = 230 + (i % 3) * 40;
-    return {
-      data: d,
-      x: r * Math.sin(phi) * Math.cos(theta),
-      y: r * Math.cos(phi) * 0.7,
-      z: r * Math.sin(phi) * Math.sin(theta)
-    };
-  });
-
+  var nodes = [];
   var byId = {};
-  nodes.forEach(function (n) { byId[n.data.id] = n; });
+  var edges = [];
 
-  var edges = LINKS.map(function (p) { return [byId[p[0]], byId[p[1]]]; }).filter(function (e) { return e[0] && e[1]; });
+  function colorOf(kind) { return COLORS[kind] || '#9fd8b4'; }
+
+  function addNode(d, parent, born) {
+    var n = { data: d, born: born || performance.now() };
+    if (parent) {
+      var ox = (Math.random() - 0.5) * 150, oy = (Math.random() - 0.5) * 120, oz = (Math.random() - 0.5) * 150;
+      n.x = parent.x + ox; n.y = parent.y + oy; n.z = parent.z + oz;
+      edges.push([parent, n]);
+    }
+    nodes.push(n);
+    byId[d.id] = n;
+    return n;
+  }
+
+  DATA.forEach(function (d) { addNode(d); });
+
+  (function placeNodes() {
+    nodes.forEach(function (n, i) {
+      var phi = Math.acos(1 - 2 * (i + 0.5) / nodes.length);
+      var theta = Math.PI * (1 + Math.sqrt(5)) * i;
+      var r = 230 + (i % 3) * 40;
+      n.x = r * Math.sin(phi) * Math.cos(theta);
+      n.y = r * Math.cos(phi) * 0.7;
+      n.z = r * Math.sin(phi) * Math.sin(theta);
+    });
+  })();
+
+  LINKS.forEach(function (p) {
+    var a = byId[p[0]], b = byId[p[1]];
+    if (a && b) edges.push([a, b]);
+  });
 
   var stars = [];
   (function makeStars() {
-    var count = window.innerWidth < 700 ? 700 : 1500;
+    var count = window.innerWidth < 700 ? 700 : 1600;
+    var palette = ['#a8ffd0', '#cfe9ff', '#ffffff', '#9be7c0'];
     for (var i = 0; i < count; i++) {
       var r = 420 + Math.random() * 900;
       var a = Math.random() * Math.PI * 2;
@@ -233,15 +248,15 @@
         x: r * Math.sin(b) * Math.cos(a),
         y: r * Math.cos(b),
         z: r * Math.sin(b) * Math.sin(a),
-        s: 0.4 + Math.random() * 1.4,
-        tw: Math.random() * Math.PI * 2
+        s: 0.4 + Math.random() * 1.5,
+        tw: Math.random() * Math.PI * 2,
+        c: palette[(Math.random() * palette.length) | 0]
       });
     }
   })();
 
   document.getElementById('statNodes').textContent = nodes.length;
   document.getElementById('statLinks').textContent = edges.length;
-  document.getElementById('statStars').textContent = stars.length;
 
   function resize() {
     var rect = canvas.getBoundingClientRect();
@@ -252,7 +267,7 @@
     cx = W / 2; cy = H / 2;
   }
 
-  function project(p, cy0, sy0) {
+  function project(p) {
     var cyw = Math.cos(yaw), syw = Math.sin(yaw);
     var x1 = p.x * cyw - p.z * syw;
     var z1 = p.x * syw + p.z * cyw;
@@ -266,6 +281,7 @@
   }
 
   var t0 = performance.now();
+  var mouse = { x: 0, y: 0 };
 
   function draw(now) {
     var t = (now - t0) / 1000;
@@ -284,49 +300,75 @@
     }
 
     stars.forEach(function (s) {
-      var pr = project(s, cy, 0);
+      var pr = project(s);
       if (!pr) return;
-      var a = 0.25 + 0.55 * Math.abs(Math.sin(t * 0.7 + s.tw));
+      var a = 0.2 + 0.6 * Math.abs(Math.sin(t * 0.8 + s.tw));
       ctx.globalAlpha = a * Math.min(1, pr.k * 1.6);
-      ctx.fillStyle = '#a8ffd0';
+      ctx.fillStyle = s.c;
       var sz = Math.max(0.4, s.s * pr.k * 0.9);
       ctx.fillRect(pr.x, pr.y, sz, sz);
     });
     ctx.globalAlpha = 1;
 
-    edges.forEach(function (e) {
+    edges.forEach(function (e, idx) {
       var a = project(e[0]), b = project(e[1]);
       if (!a || !b) return;
-      ctx.strokeStyle = 'rgba(110, 242, 160, 0.16)';
+      var col = colorOf(e[1].data.kind);
+      ctx.strokeStyle = 'rgba(110, 242, 160, 0.13)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
       ctx.stroke();
+
+      var p = ((t * 0.18 + idx * 0.13) % 1);
+      var px = a.x + (b.x - a.x) * p;
+      var py = a.y + (b.y - a.y) * p;
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(px, py, 1.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
     });
 
     hovered = null;
     var bestD = 26;
+
     nodes.forEach(function (n) {
       var pr = project(n);
       if (!pr) return;
       n._sx = pr.x; n._sy = pr.y; n._k = pr.k;
-      var r = Math.max(2.2, 4.4 * pr.k);
-      var isHover = false;
+
+      var age = Math.min(1, (now - n.born) / 700);
+      var ease = 1 - Math.pow(1 - age, 3);
+      var pulse = reduce ? 1 : 1 + 0.12 * Math.sin(t * 2 + n.x * 0.01);
+      var r = Math.max(2, 4.2 * pr.k) * ease * pulse;
+      var col = colorOf(n.data.kind);
 
       var glow = ctx.createRadialGradient(pr.x, pr.y, 0, pr.x, pr.y, r * 7);
-      glow.addColorStop(0, 'rgba(110, 242, 160, 0.55)');
-      glow.addColorStop(0.4, 'rgba(110, 242, 160, 0.12)');
-      glow.addColorStop(1, 'rgba(110, 242, 160, 0)');
+      glow.addColorStop(0, hexA(col, 0.55));
+      glow.addColorStop(0.4, hexA(col, 0.12));
+      glow.addColorStop(1, hexA(col, 0));
       ctx.fillStyle = glow;
       ctx.beginPath();
       ctx.arc(pr.x, pr.y, r * 7, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = n === active ? '#eafff2' : '#8cf5b4';
+      ctx.fillStyle = n === active ? '#ffffff' : col;
       ctx.beginPath();
       ctx.arc(pr.x, pr.y, r, 0, Math.PI * 2);
       ctx.fill();
+
+      if (n === highlight) {
+        ctx.strokeStyle = col;
+        ctx.globalAlpha = 0.9;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(pr.x, pr.y, r + 7 + 2 * Math.sin(t * 4), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
 
       if (mouse.x && Math.hypot(mouse.x - pr.x, mouse.y - pr.y) < bestD) {
         bestD = Math.hypot(mouse.x - pr.x, mouse.y - pr.y);
@@ -349,7 +391,15 @@
     requestAnimationFrame(draw);
   }
 
-  var mouse = { x: 0, y: 0 };
+  function hexA(hex, a) {
+    var h = hex.replace('#', '');
+    var r = parseInt(h.substring(0, 2), 16);
+    var g = parseInt(h.substring(2, 4), 16);
+    var b = parseInt(h.substring(4, 6), 16);
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+  }
+
+  var highlight = null;
 
   canvas.addEventListener('pointermove', function (e) {
     var r = canvas.getBoundingClientRect();
@@ -359,15 +409,13 @@
       yaw += (e.clientX - lastX) * 0.006;
       pitch += (e.clientY - lastY) * 0.004;
       pitch = Math.max(-1.2, Math.min(1.2, pitch));
-      lastX = e.clientX;
-      lastY = e.clientY;
+      lastX = e.clientX; lastY = e.clientY;
       focusNode = null;
     }
   });
 
   canvas.addEventListener('pointerdown', function (e) {
-    dragging = true;
-    lastX = e.clientX; lastY = e.clientY;
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
     canvas.classList.add('is-drag');
     canvas.setPointerCapture(e.pointerId);
   });
@@ -379,8 +427,7 @@
   });
 
   canvas.addEventListener('pointerleave', function () {
-    dragging = false;
-    canvas.classList.remove('is-drag');
+    dragging = false; canvas.classList.remove('is-drag');
     mouse.x = 0; mouse.y = 0;
   });
 
@@ -400,8 +447,9 @@
   canvas.addEventListener('touchend', function () { pinch = null; });
 
   function openNode(n) {
-    active = n;
+    active = n; highlight = n;
     mKind.textContent = n.data.kind;
+    mKind.style.color = colorOf(n.data.kind);
     mTitle.textContent = n.data.title;
     mDesc.textContent = n.data.desc;
     mLink.href = n.data.link;
@@ -419,7 +467,7 @@
 
   function closeNode() {
     modal.classList.remove('is-open');
-    active = null;
+    active = null; highlight = null;
   }
 
   document.getElementById('mClose').addEventListener('click', closeNode);
@@ -430,10 +478,9 @@
   });
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { closeNode(); }
+    if (e.key === 'Escape') { closeNode(); results.classList.remove('is-open'); }
     if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
-      e.preventDefault();
-      document.getElementById('q').focus();
+      e.preventDefault(); qInput.focus();
     }
   });
 
@@ -441,101 +488,104 @@
     yaw = 0.6; pitch = -0.25; zoomTarget = 620; focusNode = null; closeNode();
   });
 
-  function findNode(q) {
+  function matches(q) {
     q = q.trim().toLowerCase();
-    if (!q) return null;
-    return nodes.find(function (n) {
+    if (!q) return [];
+    return nodes.filter(function (n) {
       return (n.data.title + ' ' + n.data.desc + ' ' + n.data.kind).toLowerCase().indexOf(q) !== -1;
-    }) || null;
+    }).slice(0, 8);
   }
 
-  function runSearch() {
-    var q = document.getElementById('q').value;
-    var n = findNode(q);
-    if (!n) {
-      tip.classList.add('is-on');
-      tip.textContent = 'не нашёл: ' + q;
-      setTimeout(function () { tip.classList.remove('is-on'); }, 1800);
+  var selected = 0;
+
+  function renderResults(list, q) {
+    results.innerHTML = '';
+    if (!q.trim()) { results.classList.remove('is-open'); return; }
+    if (!list.length) {
+      results.innerHTML = '<div class="none">ничего не нашлось</div>';
+      results.classList.add('is-open');
       return;
     }
+    list.forEach(function (n, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'option');
+      b.className = i === selected ? 'is-sel' : '';
+      b.innerHTML = '<i style="background:' + colorOf(n.data.kind) + '"></i><span></span><small>' + n.data.kind + '</small>';
+      b.querySelector('span').textContent = n.data.title;
+      b.addEventListener('click', function () { choose(n); });
+      results.appendChild(b);
+    });
+    results.classList.add('is-open');
+  }
+
+  function choose(n) {
+    results.classList.remove('is-open');
+    qInput.value = n.data.title;
+    highlight = n;
     focusNode = n;
     openNode(n);
   }
 
-  document.getElementById('qBtn').addEventListener('click', runSearch);
-  document.getElementById('q').addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') { e.preventDefault(); runSearch(); }
+  qInput.addEventListener('input', function () {
+    selected = 0;
+    renderResults(matches(qInput.value), qInput.value);
   });
 
-  var chatLog = document.getElementById('chatLog');
-  var chatForm = document.getElementById('chatForm');
-  var chatInput = document.getElementById('chatInput');
-
-  function bot(text) {
-    var el = document.createElement('div');
-    el.className = 'msg msg--bot';
-    el.textContent = text;
-    chatLog.appendChild(el);
-    chatLog.scrollTop = chatLog.scrollHeight;
-  }
-
-  function me(text) {
-    var el = document.createElement('div');
-    el.className = 'msg msg--me';
-    el.textContent = text;
-    chatLog.appendChild(el);
-    chatLog.scrollTop = chatLog.scrollHeight;
-  }
-
-  var FAQ = [
-    { keys: ['привет', 'здравств', 'хай', 'hello'], answer: 'Привет. Я локальный ассистент этого сайта: знаю работы, книги, идеи и контакты. Спрашивай.' },
-    { keys: ['что тут', 'что здесь', 'о сайте', 'что за сайт', 'карта', 'вселенн'], answer: 'Это карта сайта: узлы — работы, книги, идеи и разделы. Тащи мышью, чтобы вращать, колесо — глубина, клик по узлу — детали.' },
-    { keys: ['работ', 'портфоли', 'проект'], answer: 'Работы: PARAGOMNIA/CyberSiege (учебная игра по кибербезу), «Кино для двоих» (совместный плеер), Roblox Tweaker и этот сайт. Скажи название — найду узел.' },
-    { keys: ['книг', 'полк', 'библиотек', 'читат'], answer: 'На полке 10 книг по коду, ИИ и психологии: SICP, Клеппман, Канеман, статья про трансформеры и другие. Открываются в читалке с разбором.' },
-    { keys: ['иде', 'запрос', 'доск'], answer: 'Стена идей: идеи живут 7 дней, запросы — 90. У запроса статус «открыт → в обработке → закрыт», а закрытые попадают в портфолио с пометкой «из идей».' },
-    { keys: ['заказ', 'связ', 'контакт', 'написа', 'почт', 'телеграм', 'discord'], answer: 'Связь: почта kyky44282@gmail.com, telegram @JackDaniels1875, discord higoiti. Беру сайты, парсеры, автоматизацию и разборы по ИИ.' },
-    { keys: ['кто ты', 'кто автор', 'о себе', 'студент'], answer: 'Автор — студент 2 курса по кибербезопасности. Изучает ИИ и собирает проекты вайбкодом: человек ставит задачу, модель пишет, проверка руками.' },
-    { keys: ['как работ', 'как сделан', 'технолог', 'стек'], answer: 'Сайт на чистом HTML, CSS и JavaScript: свой 3D-движок на canvas, без библиотек. Данные идей — Supabase, хостинг — GitHub Pages.' }
-  ];
-
-  function answer(text) {
-    var q = text.toLowerCase();
-    for (var i = 0; i < FAQ.length; i++) {
-      var f = FAQ[i];
-      for (var j = 0; j < f.keys.length; j++) {
-        if (q.indexOf(f.keys[j]) !== -1) return f.answer;
-      }
+  qInput.addEventListener('keydown', function (e) {
+    var list = matches(qInput.value);
+    if (e.key === 'ArrowDown') { e.preventDefault(); selected = Math.min(list.length - 1, selected + 1); renderResults(list, qInput.value); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); selected = Math.max(0, selected - 1); renderResults(list, qInput.value); }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (list[selected]) choose(list[selected]);
     }
-    var n = findNode(q);
-    if (n) return n.data.title + ' — ' + n.data.desc;
-    return 'Не понял запрос. Спроси про работы, книги, идеи, заказ — или набери название проекта.';
+    if (e.key === 'Escape') { results.classList.remove('is-open'); qInput.blur(); }
+  });
+
+  document.getElementById('qBtn').addEventListener('click', function () {
+    var list = matches(qInput.value);
+    if (list[0]) choose(list[0]);
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!results.contains(e.target) && e.target !== qInput) results.classList.remove('is-open');
+  });
+
+  var SUPABASE_URL = 'https://szsldgbcvvahlqbibpln.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_ZXcKLpzRaikK1V3p-1BcyQ_w0p4thbs';
+  var seen = {};
+
+  function loadIdeas() {
+    return fetch(SUPABASE_URL + '/rest/v1/ideas?select=id,text,kind,status,created_at&order=created_at.desc&limit=50', {
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY },
+      cache: 'no-store'
+    }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+      rows.forEach(function (row) {
+        if (seen[row.id] || byId['idea-' + row.id]) return;
+        seen[row.id] = true;
+        var parent = nodes[(Math.random() * nodes.length) | 0];
+        var kind = row.kind === 'запрос' ? 'запрос' : 'идея';
+        addNode({
+          id: 'idea-' + row.id,
+          kind: kind,
+          title: row.text.length > 52 ? row.text.slice(0, 52) + '…' : row.text,
+          desc: row.text,
+          link: 'ideas.html',
+          meta: {
+            тема: row.tag || '—',
+            статус: row.status || 'открыт',
+            дата: new Date(row.created_at).toLocaleDateString('ru-RU')
+          }
+        }, parent);
+      });
+      document.getElementById('statNodes').textContent = nodes.length;
+      document.getElementById('statLinks').textContent = edges.length;
+    }).catch(function () {});
   }
 
-  chatForm.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var text = chatInput.value.trim();
-    if (!text) return;
-    me(text);
-    chatInput.value = '';
-    setTimeout(function () { bot(answer(text)); }, 260);
-  });
-
-  document.getElementById('chips').addEventListener('click', function (e) {
-    var b = e.target.closest('button');
-    if (!b) return;
-    chatInput.value = b.textContent;
-    chatForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-  });
-
-  var collapsed = false;
-  document.getElementById('chatToggle').addEventListener('click', function () {
-    collapsed = !collapsed;
-    chatLog.style.display = collapsed ? 'none' : '';
-    chatForm.parentNode.querySelector('.chat__form').style.display = collapsed ? 'none' : '';
-    document.getElementById('chips').style.display = collapsed ? 'none' : '';
-  });
-
-  bot('Привет. Я локальный ассистент: подскажу, что где лежит. Начни с «что тут есть?».');
+  loadIdeas();
+  setInterval(loadIdeas, 60000);
 
   window.addEventListener('resize', resize);
   resize();
