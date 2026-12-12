@@ -15,7 +15,10 @@
   window.PG = { store: store };
 
   var themeBtn = document.getElementById('themeBtn');
-  document.documentElement.setAttribute('data-theme', store.get('pg_theme', 'amber'));
+  var savedTheme = store.get('pg_theme', null);
+  if (savedTheme === 'amber' || savedTheme === 'green') {
+    document.documentElement.setAttribute('data-theme', savedTheme);
+  }
 
   if (themeBtn) {
     themeBtn.addEventListener('click', function () {
