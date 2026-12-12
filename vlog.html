@@ -4,13 +4,58 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Влог — PARAGMATIK</title>
-<meta name="description" content="Влог о том, как я работаю с ИИ: задачи, ошибки, выводы. Раздел наполняется.">
+<meta name="description" content="Влог о том, как я работаю с ИИ: задачи, ошибки, выводы. Первая запись — экранный ролик.">
 <meta name="theme-color" content="#050807">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Влог — PARAGMATIK">
 <meta property="og:description" content="Как я работаю с ИИ: задачи, ошибки, выводы.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='14' fill='%23050807'/%3E%3Ctext x='50' y='70' font-family='Consolas,monospace' font-size='54' fill='%236ef2a0' text-anchor='middle'%3E%3E%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<style>
+  .clip { display: grid; grid-template-columns: 320px 1fr; gap: 22px; align-items: start; }
+  .clip__frame {
+    position: relative; aspect-ratio: 9 / 16; border: 1px solid var(--line); border-radius: 6px;
+    overflow: hidden; background: #020604;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 30px var(--acc-soft);
+  }
+  .clip__frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .clip__frame::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px);
+    opacity: 0.5;
+  }
+  .clip__frame::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(110, 242, 160, 0.06);
+  }
+  .clip__play {
+    position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; z-index: 3;
+    border-radius: 50%; border: 1px solid var(--acc-line); cursor: pointer;
+    background: rgba(5, 12, 9, 0.72); color: var(--acc); font-size: 22px; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+    backdrop-filter: blur(4px);
+  }
+  .clip__play:hover { transform: scale(1.06); box-shadow: 0 0 30px var(--acc-soft); }
+  .clip.is-playing .clip__play { opacity: 0; pointer-events: none; }
+  .clip__ui {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+    display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px;
+    background: linear-gradient(180deg, transparent, rgba(2, 6, 4, 0.85));
+    font-size: 11px; color: var(--txt);
+  }
+  .clip__bar { flex: 1; height: 4px; background: rgba(255, 255, 255, 0.12); border-radius: 2px; cursor: pointer; overflow: hidden; }
+  .clip__bar i { display: block; height: 100%; width: 0; background: var(--acc); box-shadow: 0 0 10px var(--acc); }
+  .clip__time { letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
+  .clip__sound { background: none; border: 0; color: var(--acc); cursor: pointer; font: inherit; font-size: 11px; letter-spacing: 0.06em; }
+  .clip__text h3 { margin: 0 0 8px; font-size: 18px; }
+  .clip__text p { margin: 0 0 10px; color: var(--dim); font-size: 14px; }
+  .clip__meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  @media (max-width: 720px) {
+    .clip { grid-template-columns: 1fr; }
+    .clip__frame { max-width: 300px; margin: 0 auto; }
+  }
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержимому</a>
@@ -32,29 +77,39 @@
 <main id="main">
   <section class="hero hero--page">
     <div class="wrap">
-      <p class="prompt"><i aria-hidden="true"></i> log stream · 0 records</p>
+      <p class="prompt"><i aria-hidden="true"></i> log stream · 1 record</p>
       <h1 class="page-title">Влог</h1>
       <p class="typed" data-typed="как я работаю с ии: что поручаю модели, где проверяю и что из этого выходит."></p>
+      <div class="hero__meta">
+        <span class="chip">записей: <b>1</b></span>
+        <span class="chip">формат: <b>видео + заметки</b></span>
+      </div>
     </div>
   </section>
 
   <section>
     <div class="wrap">
       <div class="panel">
-        <div class="ghost-screen">
-          <pre aria-hidden="true">
-   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-   █  N O   S I G N A L  █
-   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
-        ┌───────────┐
-        │  ░ ░ ░ ░  │
-        │  ░ ░ ░ ░  │
-        └───────────┘
-      scan: 0 entries found
-          <span class="cursor" aria-hidden="true"></span>
-</pre>
-          <p>Терминал пуст. Записи ещё не собраны: влог начнётся, когда появится первая задача, которую стоит разобрать по шагам.</p>
-          <p class="hint">Пока могу показать работы — <a href="index.html#works">портфолио</a>, или книги — <a href="library.html">кибербиблиотека</a>.</p>
+        <div class="clip" id="clip">
+          <div class="clip__frame">
+            <video id="clipVideo" src="vlog/01.mp4" playsinline preload="metadata"></video>
+            <button class="clip__play" id="clipPlay" type="button" aria-label="Воспроизвести видео">▶</button>
+            <div class="clip__ui">
+              <span class="clip__time" id="clipTime">0:00 / 0:11</span>
+              <div class="clip__bar" id="clipBar" role="slider" aria-label="Позиция видео" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i id="clipFill"></i></div>
+              <button class="clip__sound" id="clipSound" type="button">звук: выкл</button>
+            </div>
+          </div>
+          <div class="clip__text">
+            <div class="clip__meta">
+              <span class="tag">запись 01</span>
+              <span class="chip">13.12.2026</span>
+              <span class="chip">11 сек · 1080×1920</span>
+            </div>
+            <h3>как выглядит рабочий процесс</h3>
+            <p>Короткий экранный ролик: панель проекта, босс-файт и заметки по правкам. Именно так я и работаю — сначала разбираю задачу на шаги, потом собираю с ИИ и отдельно проверяю, что получилось.</p>
+            <p>Что видно в кадре: состояние проекта, сцена боя, список фиксов с датами и счётчик закрытых задач. Дальше буду записывать такие разборы по каждой крупной задаче — что просил, что вышло, что пришлось переделывать руками.</p>
+          </div>
         </div>
       </div>
     </div>
@@ -63,8 +118,8 @@
   <section>
     <div class="wrap">
       <div class="panel">
-        <h3 style="margin:0 0 8px;font-size:15px;letter-spacing:.04em;text-transform:uppercase">что будет в записях</h3>
-        <p style="margin:0 0 10px;color:var(--dim);font-size:14px">Одна запись — одна задача: что просил у ИИ, что он выдал, что пришлось править руками и чем это кончилось. Без «секретных промптов» и обещаний, что модель сделает всё сама.</p>
+        <h3 style="margin:0 0 8px;font-size:15px;letter-spacing:.04em;text-transform:uppercase">что дальше</h3>
+        <p style="margin:0 0 10px;color:var(--dim);font-size:14px">Раздел будет наполняться: одна запись — одна задача. Без «секретных промптов» и обещаний, что модель сделает всё сама.</p>
         <p style="margin:0;color:var(--dim);font-size:14px">Хочешь разбор по своей теме — напиши: <a href="mailto:kyky44282@gmail.com">kyky44282@gmail.com</a> или <a href="https://t.me/JackDaniels1875" target="_blank" rel="noopener">@JackDaniels1875</a>.</p>
       </div>
     </div>
@@ -74,10 +129,71 @@
 <div class="statusbar">
   <div class="wrap statusbar__inner">
     <span><b>PARAGMATIK</b> · влог</span>
-    <span>ожидание данных · <span id="clock">--:--</span></span>
+    <span>запись 01 · <span id="clock">--:--</span></span>
   </div>
 </div>
 
 <script src="app.js"></script>
+<script>
+(function () {
+  var wrap = document.getElementById('clip');
+  if (!wrap) return;
+  var video = document.getElementById('clipVideo');
+  var play = document.getElementById('clipPlay');
+  var bar = document.getElementById('clipBar');
+  var fill = document.getElementById('clipFill');
+  var time = document.getElementById('clipTime');
+  var sound = document.getElementById('clipSound');
+
+  function fmt(s) {
+    if (!isFinite(s)) return '0:00';
+    var m = Math.floor(s / 60);
+    var sec = Math.floor(s % 60);
+    return m + ':' + (sec < 10 ? '0' + sec : sec);
+  }
+
+  function sync() {
+    var d = video.duration || 11;
+    var p = Math.min(100, (video.currentTime / d) * 100);
+    fill.style.width = p + '%';
+    bar.setAttribute('aria-valuenow', Math.round(p));
+    time.textContent = fmt(video.currentTime) + ' / ' + fmt(d);
+  }
+
+  play.addEventListener('click', function () {
+    video.play();
+  });
+
+  video.addEventListener('click', function () {
+    if (video.paused) video.play(); else video.pause();
+  });
+
+  video.addEventListener('play', function () { wrap.classList.add('is-playing'); });
+  video.addEventListener('pause', function () { wrap.classList.remove('is-playing'); });
+  video.addEventListener('timeupdate', sync);
+  video.addEventListener('loadedmetadata', sync);
+  video.addEventListener('ended', function () { wrap.classList.remove('is-playing'); });
+
+  function seek(e) {
+    var r = bar.getBoundingClientRect();
+    var x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+    var p = Math.max(0, Math.min(1, x / r.width));
+    if (isFinite(video.duration)) video.currentTime = p * video.duration;
+  }
+
+  bar.addEventListener('click', seek);
+  bar.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') video.currentTime = Math.min(video.duration, video.currentTime + 1);
+    if (e.key === 'ArrowLeft') video.currentTime = Math.max(0, video.currentTime - 1);
+  });
+
+  sound.addEventListener('click', function () {
+    video.muted = !video.muted;
+    sound.textContent = 'звук: ' + (video.muted ? 'выкл' : 'вкл');
+  });
+
+  sync();
+})();
+</script>
 </body>
 </html>
