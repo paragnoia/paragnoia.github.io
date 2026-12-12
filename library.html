@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="amber">
+<html lang="ru" data-theme="green">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Полка — PARAGMATIK</title>
-<meta name="description" content="Личная библиотека: книги по программированию, ИИ и психологии с прогрессом чтения.">
-<meta name="theme-color" content="#07090a">
+<title>Кибербиблиотека — PARAGMATIK</title>
+<meta name="description" content="Личная кибербиблиотека: книги по программированию, ИИ и психологии с конспектами и прогрессом чтения.">
+<meta name="theme-color" content="#050807">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Полка — PARAGMATIK">
-<meta property="og:description" content="Личная библиотека книг по коду, ИИ и психологии.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='14' fill='%2307090a'/%3E%3Ctext x='50' y='70' font-family='Consolas,monospace' font-size='54' fill='%23ffb454' text-anchor='middle'%3E%3E%3C/text%3E%3C/svg%3E">
+<meta property="og:title" content="Кибербиблиотека — PARAGMATIK">
+<meta property="og:description" content="Книги по коду, ИИ и психологии: конспекты, прогресс, читалка.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='14' fill='%23050807'/%3E%3Ctext x='50' y='70' font-family='Consolas,monospace' font-size='54' fill='%236ef2a0' text-anchor='middle'%3E%3E%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -32,13 +32,13 @@
 <main id="main">
   <section class="hero hero--page">
     <div class="wrap">
-      <p class="prompt"><i aria-hidden="true"></i> local library · read state</p>
-      <h1 class="page-title">Полка</h1>
-      <p class="typed" data-typed="личная библиотека: код, ии, психология. прогресс отмечаю сам, чтобы видеть, где застрял."></p>
+      <p class="prompt"><i aria-hidden="true"></i> cyber library · online</p>
+      <h1 class="page-title">Кибербиблиотека</h1>
+      <p class="typed" data-typed="код, ии, психология. жми на корешок — откроется читалка с конспектом и заметками."></p>
       <div class="hero__meta">
         <span class="chip">прочитано: <b id="booksDone">0</b> / <b id="booksTotal">0</b></span>
         <span class="chip">в работе: <b id="booksNow">0</b></span>
-        <span class="chip">прогресс: <b>в браузере</b></span>
+        <span class="chip">внутри: <b>читалка</b></span>
       </div>
     </div>
   </section>
@@ -47,8 +47,8 @@
     <div class="wrap">
       <div class="sec-head" style="margin-bottom:18px">
         <div>
-          <h2><span class="idx">// 03</span>полка книг</h2>
-          <p>то, что читаю и собираюсь прочитать. кнопка «+10%» двигает прогресс.</p>
+          <h2><span class="idx">// 03</span>стеллажи</h2>
+          <p>книга открывается по клику. внутри — разбор по главам, а не пиратская копия.</p>
         </div>
       </div>
 
@@ -72,17 +72,31 @@
   <section>
     <div class="wrap">
       <div class="panel">
-        <h3 style="margin:0 0 8px;font-size:15px;letter-spacing:.04em;text-transform:uppercase">правило полки</h3>
-        <p style="margin:0;color:var(--dim);font-size:14px">Беру не больше двух книг одновременно: одна техническая, одна про мышление. Техническую читаю с практикой — иначе через месяц не помню ничего. Прогресс здесь личный и живёт в браузере: это не публичный рейтинг.</p>
+        <h3 style="margin:0 0 8px;font-size:15px;letter-spacing:.04em;text-transform:uppercase">почему внутри конспект</h3>
+        <p style="margin:0 0 10px;color:var(--dim);font-size:14px">Полные тексты этих книг защищены авторским правом — выкладывать их на сайте нельзя. Поэтому читалка показывает мой разбор: ключевые идеи, порядок глав и на что смотреть. Сам текст — по ссылке на страницу книги.</p>
+        <p style="margin:0;color:var(--dim);font-size:14px">Прогресс «+10%» хранится в браузере и нужен только мне: это не рейтинг и не рекомендация.</p>
       </div>
     </div>
   </section>
 </main>
 
+<div class="reader" id="reader" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+  <div class="panel reader__box">
+    <div class="reader__head">
+      <div>
+        <h2 id="readerTitle">книга</h2>
+        <p class="reader__meta" id="readerMeta"></p>
+      </div>
+      <button class="icon-btn" type="button" id="readerClose" aria-label="Закрыть читалку">esc</button>
+    </div>
+    <div class="reader__body" id="readerBody"></div>
+  </div>
+</div>
+
 <div class="statusbar">
   <div class="wrap statusbar__inner">
-    <span><b>PARAGMATIK</b> · полка</span>
-    <span>прогресс хранится локально · <span id="clock">--:--</span></span>
+    <span><b>PARAGMATIK</b> · библиотека</span>
+    <span>конспекты и заметки · <span id="clock">--:--</span></span>
   </div>
 </div>
 
@@ -90,16 +104,96 @@
 <script>
 (function () {
   var BOOKS = [
-    { id: 'b1', cat: 'код', title: 'Структура и интерпретация компьютерных программ', author: 'Абельсон, Сассман', def: 0 },
-    { id: 'b2', cat: 'код', title: 'Чистый код', author: 'Роберт Мартин', def: 100 },
-    { id: 'b3', cat: 'код', title: 'Проектирование, ориентированное на данные', author: 'Мартин Клеппман', def: 40 },
-    { id: 'b4', cat: 'код', title: 'Программист-прагматик', author: 'Хант, Томас', def: 0 },
-    { id: 'b5', cat: 'ии', title: 'Глубокое обучение', author: 'Гудфеллоу, Бенджио, Курвиль', def: 25 },
-    { id: 'b6', cat: 'ии', title: 'Reinforcement Learning: An Introduction', author: 'Саттон, Барто', def: 0 },
-    { id: 'b7', cat: 'ии', title: 'Attention Is All You Need', author: 'Васвани и др.', def: 100 },
-    { id: 'b8', cat: 'психология', title: 'Думай медленно… решай быстро', author: 'Даниэль Канеман', def: 60 },
-    { id: 'b9', cat: 'психология', title: 'Поток', author: 'Михай Чиксентмихайи', def: 0 },
-    { id: 'b10', cat: 'психология', title: 'Человек в поисках смысла', author: 'Виктор Франкл', def: 100 }
+    {
+      id: 'b1', cat: 'код', title: 'Структура и интерпретация компьютерных программ', author: 'Абельсон, Сассман', def: 0,
+      link: 'https://mitpress.mit.edu/9780262510875/structure-and-interpretation-of-computer-programs/',
+      sections: [
+        { h: 'зачем это читать', p: 'Книга про то, как из простых правил вырастают большие программы. Полезна не синтаксисом, а привычкой думать о процессе вычисления, а не только о результате.' },
+        { h: 'порядок', p: 'Первые главы — процедуры и рекурсия, дальше данные, модульность и метаязык. Первые две главы дают больше всего практики, дальше начинается теория.' },
+        { h: 'как читать', p: 'Только с задачами: без собственного кода примеры выглядят очевидными. И держать под рукой выбранный диалект — иначе половина примеров не запустится.' }
+      ]
+    },
+    {
+      id: 'b2', cat: 'код', title: 'Чистый код', author: 'Роберт Мартин', def: 100,
+      link: 'https://www.piter.com/product/chistyy-kod-sozdanie-analiz-i-refaktoring',
+      sections: [
+        { h: 'главная мысль', p: 'Код читают чаще, чем пишут. Поэтому имена, размер функций и отсутствие сюрпризов важнее краткости.' },
+        { h: 'что забираю', p: 'Функция делает одно; комментарий — признак того, что код не объяснил себя; ошибки обрабатываются явно, а не «потом».' },
+        { h: 'чего не хватает', p: 'Примеры на Java и местами категоричность. Правила полезны как вопросы к своему коду, а не как догма.' }
+      ]
+    },
+    {
+      id: 'b3', cat: 'код', title: 'Проектирование, ориентированное на данные', author: 'Мартин Клеппман', def: 40,
+      link: 'https://dataintensive.net/',
+      sections: [
+        { h: 'о чём', p: 'Как хранить и двигать данные, когда их много: индексы, журналы, репликация, шардирование, согласованность.' },
+        { h: 'порядок', p: 'Сначала три главы про модели данных и хранение, потом распределённые системы. Вторую часть без первой читать бессмысленно.' },
+        { h: 'зачем мне', p: 'Даёт словарь: почему «просто база» иногда тормозит, что такое компромисс между согласованностью и доступностью, откуда берутся дубли.' }
+      ]
+    },
+    {
+      id: 'b4', cat: 'код', title: 'Программист-прагматик', author: 'Хант, Томас', def: 0,
+      link: 'https://pragprog.com/titles/tpp20/the-pragmatic-programmer-20th-anniversary-edition/',
+      sections: [
+        { h: 'о чём', p: 'Про ремесло, а не про язык: как не брать на себя лишнего, как оценивать сроки и почему «сделай сейчас плохо» дороже.' },
+        { h: 'идеи', p: 'Не повторяйся, не программируй по совпадению, чини окно первым, автоматизируй рутину.' },
+        { h: 'как применять', p: 'Хорошо работает как чек-лист при старте проекта: пять пунктов из книги реально экономят месяц.' }
+      ]
+    },
+    {
+      id: 'b5', cat: 'ии', title: 'Глубокое обучение', author: 'Гудфеллоу, Бенджио, Курвиль', def: 25,
+      link: 'https://www.deeplearningbook.org/',
+      sections: [
+        { h: 'о чём', p: 'Математическая база нейросетей: линейная алгебра, вероятность, оптимизация, потом сами модели.' },
+        { h: 'порядок', p: 'Первая часть — матаппарат, вторая — практика обучения, третья — направления исследований. Начинать с первой, не с моделей.' },
+        { h: 'как читать', p: 'Медленно и с карандашом: книга не для «пробежать». Помогает понимать, что происходит внутри, когда модель ведёт себя странно.' }
+      ]
+    },
+    {
+      id: 'b6', cat: 'ии', title: 'Reinforcement Learning: An Introduction', author: 'Саттон, Барто', def: 0,
+      link: 'http://incompleteideas.net/book/the-book-2nd.html',
+      sections: [
+        { h: 'о чём', p: 'Обучение с подкреплением: агент, среда, награда. Как из проб и ошибок получается политика поведения.' },
+        { h: 'идеи', p: 'Баланс исследования и использования — главная проблема; ценность состояния; разница между предсказанием и управлением.' },
+        { h: 'как читать', p: 'Главы 1–6 дают рабочую базу, дальше — по интересу. Каждый алгоритм лучше сразу проверять на простой среде.' }
+      ]
+    },
+    {
+      id: 'b7', cat: 'ии', title: 'Attention Is All You Need', author: 'Васвани и др.', def: 100,
+      link: 'https://arxiv.org/abs/1706.03762',
+      sections: [
+        { h: 'что это', p: 'Статья, которая ввела трансформер: только внимание, без рекуррентности. Отсюда выросли почти все современные языковые модели.' },
+        { h: 'идеи', p: 'Многоголовое внимание, позиционные кодировки, остаточные связи и нормализация — конструктор, который потом повторяют.' },
+        { h: 'как читать', p: 'Сначала схему архитектуры и раздел про внимание, потом всё остальное. Математика проще, чем кажется по виду.' }
+      ]
+    },
+    {
+      id: 'b8', cat: 'психология', title: 'Думай медленно… решай быстро', author: 'Даниэль Канеман', def: 60,
+      link: 'https://ast.ru/book/dumay-medlenno-reshay-bystro-822143/',
+      sections: [
+        { h: 'о чём', p: 'Два режима мышления: быстрый, автоматический, и медленный, требующий усилия. Почти все ошибки — из первого.' },
+        { h: 'идеи', p: 'Эвристики и искажения: привязка, доступность, потеря важнее равного выигрыша, уверенность не равна точности.' },
+        { h: 'зачем мне', p: 'Помогает замечать, где я соглашаюсь с моделью потому, что ответ звучит гладко. Это ровно тот же эффект, только вместо интуиции — текст.' }
+      ]
+    },
+    {
+      id: 'b9', cat: 'психология', title: 'Поток', author: 'Михай Чиксентмихайи', def: 0,
+      link: 'https://www.alpinabook.ru/catalog/psychology/431163/',
+      sections: [
+        { h: 'о чём', p: 'Состояние полной включённости: задача по силам, цель ясна, обратная связь быстрая, время исчезает.' },
+        { h: 'условия', p: 'Баланс сложности и навыка, отсутствие отвлечений, ощущение контроля и понятный следующий шаг.' },
+        { h: 'как применять', p: 'Нарезать работу на куски, которые можно закрыть за один подход, и убирать уведомления на это время.' }
+      ]
+    },
+    {
+      id: 'b10', cat: 'психология', title: 'Человек в поисках смысла', author: 'Виктор Франкл', def: 100,
+      link: 'https://www.piter.com/product/chelovek-v-poiskah-smysla',
+      sections: [
+        { h: 'о чём', p: 'Опыт лагеря и вывод: у человека остаётся свобода выбирать отношение к обстоятельствам.' },
+        { h: 'идеи', p: 'Смысл не выдумывается, а находится в деле, в любви и в принятии того, что нельзя изменить.' },
+        { h: 'почему на полке', p: 'Держит в голове масштаб: техническая задача — это задача, а не вся жизнь.' }
+      ]
+    }
   ];
 
   var KEY = 'pg_books_v1';
@@ -107,6 +201,10 @@
   var current = 'all';
   var query = '';
   var grid = document.getElementById('booksGrid');
+  var reader = document.getElementById('reader');
+  var readerTitle = document.getElementById('readerTitle');
+  var readerMeta = document.getElementById('readerMeta');
+  var readerBody = document.getElementById('readerBody');
 
   function pct(b) {
     return typeof progress[b.id] === 'number' ? progress[b.id] : b.def;
@@ -133,18 +231,19 @@
       var st = state(p);
       var card = document.createElement('article');
       card.className = 'book';
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
       card.innerHTML =
         '<div class="book__top"><div><h3></h3><div class="book__author"></div></div>' +
         '<span class="book__status" data-state="' + st.key + '">' + st.label + '</span></div>' +
         '<div class="bar"><i style="width:' + p + '%"></i></div>' +
         '<div class="book__foot"><span class="book__pct">' + p + '% · ' + b.cat + '</span>' +
-        '<button class="link-quiet" type="button">+10%</button></div>';
+        '<span class="link-quiet">открыть →</span></div>';
       card.querySelector('h3').textContent = b.title;
       card.querySelector('.book__author').textContent = b.author;
-      card.querySelector('.link-quiet').addEventListener('click', function () {
-        progress[b.id] = Math.min(100, pct(b) + 10);
-        window.PG.store.set(KEY, progress);
-        render();
+      card.addEventListener('click', function () { openReader(b); });
+      card.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openReader(b); }
       });
       grid.appendChild(card);
     });
@@ -159,6 +258,61 @@
     document.getElementById('booksNow').textContent = now;
     document.getElementById('booksTotal').textContent = BOOKS.length;
   }
+
+  function openReader(b) {
+    var p = pct(b);
+    readerTitle.textContent = b.title;
+    readerMeta.textContent = b.author + ' · ' + b.cat + ' · прогресс ' + p + '%';
+    readerBody.innerHTML = '';
+
+    var bar = document.createElement('div');
+    bar.className = 'bar';
+    bar.innerHTML = '<i style="width:' + p + '%"></i>';
+    readerBody.appendChild(bar);
+
+    b.sections.forEach(function (s) {
+      var h = document.createElement('h3');
+      h.textContent = s.h;
+      var par = document.createElement('p');
+      par.textContent = s.p;
+      readerBody.appendChild(h);
+      readerBody.appendChild(par);
+    });
+
+    var actions = document.createElement('div');
+    actions.className = 'book__foot';
+    actions.style.marginTop = '16px';
+    actions.innerHTML = '<button class="btn btn--sm" type="button" id="moreTen">+10% прогресса</button>' +
+      '<a class="btn btn--sm btn--ghost" href="' + b.link + '" target="_blank" rel="noopener">страница книги</a>';
+    readerBody.appendChild(actions);
+
+    var note = document.createElement('p');
+    note.className = 'reader__note';
+    note.textContent = 'Здесь разбор своими словами, а не текст книги: полные издания защищены авторским правом. Прогресс сохраняется в этом браузере.';
+    readerBody.appendChild(note);
+
+    actions.querySelector('#moreTen').addEventListener('click', function () {
+      progress[b.id] = Math.min(100, pct(b) + 10);
+      window.PG.store.set(KEY, progress);
+      render();
+      openReader(b);
+    });
+
+    reader.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('readerClose').focus();
+  }
+
+  function closeReader() {
+    reader.classList.remove('is-open');
+    document.body.style.overflow = '';
+  }
+
+  document.getElementById('readerClose').addEventListener('click', closeReader);
+  reader.addEventListener('click', function (e) { if (e.target === reader) closeReader(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && reader.classList.contains('is-open')) closeReader();
+  });
 
   document.getElementById('filters').addEventListener('click', function (e) {
     var b = e.target.closest('[data-filter]');
