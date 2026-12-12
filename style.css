@@ -6,11 +6,11 @@
   --line-soft: #10201b;
   --txt: #d9e7e0;
   --dim: #7d9a8f;
-  --acc: #ff3b3b;
-  --acc-2: #ffb3b3;
-  --acc-soft: rgba(255, 59, 59, 0.13);
-  --acc-line: rgba(255, 59, 59, 0.45);
-  --ok: #ff6b6b;
+  --acc: #d95757;
+  --acc-2: #f0b4b4;
+  --acc-soft: rgba(217, 87, 87, 0.13);
+  --acc-line: rgba(217, 87, 87, 0.45);
+  --ok: #e07a7a;
   --warn: #ffc46b;
   --mono: "Cascadia Mono", "JetBrains Mono", "SF Mono", Consolas, "Courier New", monospace;
   --wrap: 1180px;
@@ -62,7 +62,7 @@ body::before {
   left: 0; right: 0; height: 140px;
   z-index: 59;
   pointer-events: none;
-  background: linear-gradient(180deg, transparent, rgba(110, 242, 160, 0.05), transparent);
+  background: linear-gradient(180deg, transparent, rgba(217, 87, 87, 0.05), transparent);
   animation: sweep 11s linear infinite;
 }
 
@@ -375,7 +375,7 @@ textarea { min-height: 96px; }
 .book h3 { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.4; }
 .book__author { color: var(--dim); font-size: 12px; }
 .book__status { font-size: 11px; color: var(--dim); white-space: nowrap; border: 1px solid var(--line); border-radius: 3px; padding: 2px 7px; }
-.book__status[data-state="done"] { color: var(--ok); border-color: rgba(110, 242, 160, 0.4); }
+.book__status[data-state="done"] { color: var(--ok); border-color: rgba(217, 87, 87, 0.4); }
 .book__status[data-state="now"] { color: var(--acc); border-color: var(--acc-line); }
 
 .bar { height: 4px; background: #050d0a; border: 1px solid var(--line-soft); border-radius: 2px; overflow: hidden; }
@@ -475,7 +475,7 @@ textarea { min-height: 96px; }
 }
 .status-badge[data-s="открыт"] { color: var(--acc); border-color: var(--acc-line); background: var(--acc-soft); }
 .status-badge[data-s="в обработке"] { color: var(--warn); border-color: rgba(255, 196, 107, 0.45); animation: statusPulse 2.2s infinite; }
-.status-badge[data-s="закрыт"] { color: var(--ok); border-color: rgba(110, 242, 160, 0.35); }
+.status-badge[data-s="закрыт"] { color: var(--ok); border-color: rgba(217, 87, 87, 0.35); }
 
 @keyframes statusPulse {
   0%, 100% { box-shadow: 0 0 0 0 rgba(255, 196, 107, 0); }
@@ -489,7 +489,7 @@ textarea { min-height: 96px; }
 
 .idea__reply {
   margin-top: 12px; padding: 10px 12px; border-left: 2px solid var(--acc);
-  background: rgba(110, 242, 160, 0.05); border-radius: 0 3px 3px 0;
+  background: rgba(217, 87, 87, 0.05); border-radius: 0 3px 3px 0;
   animation: fadeUp 0.4s both;
 }
 .idea__reply b { display: block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--acc); margin-bottom: 4px; }
