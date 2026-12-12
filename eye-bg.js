@@ -199,6 +199,23 @@
     });
   }
 
+  function drawRing(t) {
+    var cx = eye.cx, cy = eye.cy, rr = eye.rx * 0.86;
+    var n = 56;
+    ctx.save();
+    ctx.font = '11px "Cascadia Mono", Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (var i = 0; i < n; i++) {
+      var a = (i / n) * Math.PI * 2 + t * 0.3;
+      var x = cx + Math.cos(a) * rr;
+      var y = cy + Math.sin(a) * rr * 0.64;
+      var pulse = 0.18 + 0.62 * Math.abs(Math.sin(t * 1.7 + i * 0.35));
+      ctx.fillStyle = 'rgba(255, 70, 70, ' + pulse.toFixed(2) + ')';
+      ctx.fillText(GLYPHS[i % GLYPHS.length], x, y);
+    }
+    ctx.restore();
+  }
   function glitch(t) {
     if (reduce) return;
     if (Math.random() > 0.035) return;
@@ -237,6 +254,7 @@
       else blink = 1;
     }
 
+    drawRing(t);
     drawEye(t);
     glitch(t);
 
