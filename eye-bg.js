@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
   if (window.__eyeBg) return;
   window.__eyeBg = true;
 
@@ -6,7 +6,7 @@
 
   var style = document.createElement('style');
   style.textContent =
-    'canvas#eyeBg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.62}' +
+    'canvas#eyeBg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.8}' +
     '.top,main,.statusbar{position:relative;z-index:1}' +
     '@media (max-width:720px){canvas#eyeBg{opacity:.5}}';
   document.head.appendChild(style);
@@ -43,7 +43,7 @@
 
     eye.cx = W * 0.5;
     eye.cy = H * 0.46;
-    eye.rx = Math.min(W * 0.34, H * 0.3);
+    eye.rx = Math.min(W * 0.46, H * 0.42);
     eye.ry = eye.rx * 0.62;
 
     buildIris();
@@ -56,7 +56,7 @@
     c.width = size; c.height = size;
     var g = c.getContext('2d');
     var cx = size / 2, cy = size / 2;
-    var step = Math.max(6, Math.round(size / 34));
+    var step = Math.max(6, Math.round(size / 46));
 
     g.textAlign = 'center';
     g.textBaseline = 'middle';
