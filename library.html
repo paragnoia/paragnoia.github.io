@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Полка — PARAGMATIK</title>
+<meta name="description" content="Личная библиотека: книги по программированию, ИИ и психологии с прогрессом чтения.">
+<meta name="theme-color" content="#07090a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Полка — PARAGMATIK">
+<meta property="og:description" content="Личная библиотека книг по коду, ИИ и психологии.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='14' fill='%2307090a'/%3E%3Ctext x='50' y='70' font-family='Consolas,monospace' font-size='54' fill='%23ffb454' text-anchor='middle'%3E%3E%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержимому</a>
+
+<header class="top">
+  <div class="wrap top__inner">
+    <a class="brand" href="index.html"><b>paragmatik</b><span class="caret" aria-hidden="true"></span></a>
+    <button class="icon-btn menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="nav">меню</button>
+    <nav class="nav" id="nav" aria-label="Основная навигация">
+      <a href="index.html">главная</a>
+      <a href="vlog.html">влог</a>
+      <a href="library.html" class="is-active" aria-current="page">полка</a>
+      <a href="ideas.html">идеи</a>
+      <button class="icon-btn" type="button" id="themeBtn" aria-label="Сменить цвет терминала">цвет</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero hero--page">
+    <div class="wrap">
+      <p class="prompt"><i aria-hidden="true"></i> local library · read state</p>
+      <h1 class="page-title">Полка</h1>
+      <p class="typed" data-typed="личная библиотека: код, ии, психология. прогресс отмечаю сам, чтобы видеть, где застрял."></p>
+      <div class="hero__meta">
+        <span class="chip">прочитано: <b id="booksDone">0</b> / <b id="booksTotal">0</b></span>
+        <span class="chip">в работе: <b id="booksNow">0</b></span>
+        <span class="chip">прогресс: <b>в браузере</b></span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head" style="margin-bottom:18px">
+        <div>
+          <h2><span class="idx">// 03</span>полка книг</h2>
+          <p>то, что читаю и собираюсь прочитать. кнопка «+10%» двигает прогресс.</p>
+        </div>
+      </div>
+
+      <div class="library__filters" id="filters" role="group" aria-label="Фильтр книг">
+        <button class="filter is-on" type="button" data-filter="all">все</button>
+        <button class="filter" type="button" data-filter="код">код</button>
+        <button class="filter" type="button" data-filter="ии">ии</button>
+        <button class="filter" type="button" data-filter="психология">психология</button>
+        <button class="filter" type="button" data-filter="done">прочитано</button>
+      </div>
+
+      <div style="margin-bottom:16px;max-width:420px">
+        <label class="field-label" for="search">поиск по названию или автору</label>
+        <input type="search" id="search" placeholder="например, Канеман">
+      </div>
+
+      <div class="books" id="booksGrid"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="panel">
+        <h3 style="margin:0 0 8px;font-size:15px;letter-spacing:.04em;text-transform:uppercase">правило полки</h3>
+        <p style="margin:0;color:var(--dim);font-size:14px">Беру не больше двух книг одновременно: одна техническая, одна про мышление. Техническую читаю с практикой — иначе через месяц не помню ничего. Прогресс здесь личный и живёт в браузере: это не публичный рейтинг.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="statusbar">
+  <div class="wrap statusbar__inner">
+    <span><b>PARAGMATIK</b> · полка</span>
+    <span>прогресс хранится локально · <span id="clock">--:--</span></span>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+(function () {
+  var BOOKS = [
+    { id: 'b1', cat: 'код', title: 'Структура и интерпретация компьютерных программ', author: 'Абельсон, Сассман', def: 0 },
+    { id: 'b2', cat: 'код', title: 'Чистый код', author: 'Роберт Мартин', def: 100 },
+    { id: 'b3', cat: 'код', title: 'Проектирование, ориентированное на данные', author: 'Мартин Клеппман', def: 40 },
+    { id: 'b4', cat: 'код', title: 'Программист-прагматик', author: 'Хант, Томас', def: 0 },
+    { id: 'b5', cat: 'ии', title: 'Глубокое обучение', author: 'Гудфеллоу, Бенджио, Курвиль', def: 25 },
+    { id: 'b6', cat: 'ии', title: 'Reinforcement Learning: An Introduction', author: 'Саттон, Барто', def: 0 },
+    { id: 'b7', cat: 'ии', title: 'Attention Is All You Need', author: 'Васвани и др.', def: 100 },
+    { id: 'b8', cat: 'психология', title: 'Думай медленно… решай быстро', author: 'Даниэль Канеман', def: 60 },
+    { id: 'b9', cat: 'психология', title: 'Поток', author: 'Михай Чиксентмихайи', def: 0 },
+    { id: 'b10', cat: 'психология', title: 'Человек в поисках смысла', author: 'Виктор Франкл', def: 100 }
+  ];
+
+  var KEY = 'pg_books_v1';
+  var progress = window.PG.store.get(KEY, {});
+  var current = 'all';
+  var query = '';
+  var grid = document.getElementById('booksGrid');
+
+  function pct(b) {
+    return typeof progress[b.id] === 'number' ? progress[b.id] : b.def;
+  }
+
+  function state(p) {
+    if (p >= 100) return { key: 'done', label: 'прочитано' };
+    if (p > 0) return { key: 'now', label: 'читаю' };
+    return { key: 'todo', label: 'в планах' };
+  }
+
+  function render() {
+    var shown = BOOKS.filter(function (b) {
+      var p = pct(b);
+      var byCat = current === 'all' || (current === 'done' ? p >= 100 : b.cat === current);
+      var q = query.trim().toLowerCase();
+      var byText = !q || (b.title + ' ' + b.author).toLowerCase().indexOf(q) !== -1;
+      return byCat && byText;
+    });
+
+    grid.innerHTML = '';
+    shown.forEach(function (b) {
+      var p = pct(b);
+      var st = state(p);
+      var card = document.createElement('article');
+      card.className = 'book';
+      card.innerHTML =
+        '<div class="book__top"><div><h3></h3><div class="book__author"></div></div>' +
+        '<span class="book__status" data-state="' + st.key + '">' + st.label + '</span></div>' +
+        '<div class="bar"><i style="width:' + p + '%"></i></div>' +
+        '<div class="book__foot"><span class="book__pct">' + p + '% · ' + b.cat + '</span>' +
+        '<button class="link-quiet" type="button">+10%</button></div>';
+      card.querySelector('h3').textContent = b.title;
+      card.querySelector('.book__author').textContent = b.author;
+      card.querySelector('.link-quiet').addEventListener('click', function () {
+        progress[b.id] = Math.min(100, pct(b) + 10);
+        window.PG.store.set(KEY, progress);
+        render();
+      });
+      grid.appendChild(card);
+    });
+
+    if (!shown.length) {
+      grid.innerHTML = '<div class="empty">Ничего не нашлось. Попробуй другой запрос.</div>';
+    }
+
+    var done = BOOKS.filter(function (b) { return pct(b) >= 100; }).length;
+    var now = BOOKS.filter(function (b) { var p = pct(b); return p > 0 && p < 100; }).length;
+    document.getElementById('booksDone').textContent = done;
+    document.getElementById('booksNow').textContent = now;
+    document.getElementById('booksTotal').textContent = BOOKS.length;
+  }
+
+  document.getElementById('filters').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-filter]');
+    if (!b) return;
+    current = b.getAttribute('data-filter');
+    [].forEach.call(this.querySelectorAll('.filter'), function (x) {
+      x.classList.toggle('is-on', x === b);
+    });
+    render();
+  });
+
+  document.getElementById('search').addEventListener('input', function () {
+    query = this.value;
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
