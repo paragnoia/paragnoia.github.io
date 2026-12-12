@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="amber">
+<html lang="ru" data-theme="green">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Стена идей — PARAGMATIK</title>
 <meta name="description" content="Анонимная стена идей: предложи, что сделать или попробовать. Идея живёт 7 дней и исчезает.">
-<meta name="theme-color" content="#07090a">
+<meta name="theme-color" content="#050807">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Стена идей — PARAGMATIK">
 <meta property="og:description" content="Анонимные идеи на 7 дней.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='14' fill='%2307090a'/%3E%3Ctext x='50' y='70' font-family='Consolas,monospace' font-size='54' fill='%23ffb454' text-anchor='middle'%3E%3E%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='14' fill='%23050807'/%3E%3Ctext x='50' y='70' font-family='Consolas,monospace' font-size='54' fill='%236ef2a0' text-anchor='middle'%3E%3E%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -36,8 +36,9 @@
       <h1 class="page-title">Стена идей</h1>
       <p class="typed" data-typed="анонимно, без имени и почты. идея держится 7 дней и исчезает — как сообщение на доске."></p>
       <div class="hero__meta">
-        <span class="chip">живых идей: <b id="ideasCount">0</b></span>
+        <span class="chip">живых идей: <b id="ideasCount">—</b></span>
         <span class="chip">срок жизни: <b>7 дней</b></span>
+        <span class="chip">база: <b id="dbState">подключение…</b></span>
       </div>
     </div>
   </section>
@@ -61,11 +62,23 @@
                 <option value="жизнь">жизнь</option>
               </select>
             </div>
-            <button class="btn" type="submit">отправить анонимно</button>
-            <p class="hint">Пока это <strong>локальный режим</strong>: идеи видны только в этом браузере. Подключим Supabase — станут общими для всех.</p>
+            <button class="btn" type="submit" id="ideaSubmit">отправить анонимно</button>
+            <p class="hint" id="ideaHint">Отправка идёт в общую базу Supabase: идею увидят все, но без имени и почты. Если сеть отвалится — сохранится локально.</p>
           </form>
         </div>
-        <div class="idea-list" id="ideaList"></div>
+        <div class="idea-list" id="ideaList">
+          <div class="empty">Загружаю доску…</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="panel">
+        <h3 style="margin:0 0 8px;font-size:15px;letter-spacing:.04em;text-transform:uppercase">правила доски</h3>
+        <p style="margin:0 0 8px;color:var(--dim);font-size:14px">Никаких имён, ссылок на профили и личных данных — только идея. Записи старше недели не показываются и не возвращаются.</p>
+        <p style="margin:0;color:var(--dim);font-size:14px">Мусор и оскорбления удаляю вручную. Хочешь предложить что-то большое — пиши в <a href="https://t.me/JackDaniels1875" target="_blank" rel="noopener">telegram</a>.</p>
       </div>
     </div>
   </section>
@@ -81,10 +94,49 @@
 <script src="app.js"></script>
 <script>
 (function () {
+  var SUPABASE_URL = 'https://szsldgbcvvahlqbibpln.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_ZXcKLpzRaikK1V3p-1BcyQ_w0p4thbs';
   var DAY = 86400000;
   var TTL = 7 * DAY;
-  var KEY = 'pg_ideas_v1';
+  var LOCAL_KEY = 'pg_ideas_v1';
+
   var list = document.getElementById('ideaList');
+  var counter = document.getElementById('ideasCount');
+  var dbState = document.getElementById('dbState');
+  var hint = document.getElementById('ideaHint');
+  var form = document.getElementById('ideaForm');
+  var submitBtn = document.getElementById('ideaSubmit');
+
+  var api = {
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: 'Bearer ' + SUPABASE_KEY,
+      'Content-Type': 'application/json'
+    },
+    since: function () {
+      return new Date(Date.now() - TTL).toISOString();
+    },
+    load: function () {
+      var url = SUPABASE_URL + '/rest/v1/ideas?select=id,text,tag,created_at' +
+        '&created_at=gt.' + encodeURIComponent(api.since()) + '&order=created_at.desc&limit=200';
+      return fetch(url, { headers: api.headers }).then(function (r) {
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.json();
+      });
+    },
+    create: function (text, tag) {
+      return fetch(SUPABASE_URL + '/rest/v1/ideas', {
+        method: 'POST',
+        headers: Object.assign({ Prefer: 'return=representation' }, api.headers),
+        body: JSON.stringify({ text: text, tag: tag })
+      }).then(function (r) {
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.json();
+      });
+    }
+  };
+
+  var online = false;
 
   function anonId(seed) {
     var h = 2166136261;
@@ -95,26 +147,6 @@
     return 'anon-' + (h >>> 0).toString(16).slice(0, 4);
   }
 
-  function seedIfEmpty() {
-    var data = window.PG.store.get(KEY, null);
-    if (!data) {
-      var t = Date.now();
-      data = [
-        { id: 'demo-1', text: 'Сделать отдельную страницу с разбором одной фишинговой атаки по шагам.', tag: 'безопасность', at: t - 2 * DAY },
-        { id: 'demo-2', text: 'Добавить в портфолио фильтр по тегам и поиск.', tag: 'код', at: t - 5 * DAY }
-      ];
-      window.PG.store.set(KEY, data);
-    }
-    return data;
-  }
-
-  function fresh() {
-    var data = seedIfEmpty();
-    var alive = data.filter(function (it) { return Date.now() - it.at < TTL; });
-    if (alive.length !== data.length) window.PG.store.set(KEY, alive);
-    return alive.sort(function (a, b) { return b.at - a.at; });
-  }
-
   function ttlLabel(at) {
     var left = TTL - (Date.now() - at);
     var days = Math.floor(left / DAY);
@@ -122,15 +154,25 @@
     return days >= 1 ? 'осталось ' + days + ' д' : 'осталось ' + Math.max(hours, 1) + ' ч';
   }
 
-  function render() {
-    var data = fresh();
-    document.getElementById('ideasCount').textContent = data.length;
-    if (!data.length) {
+  function localList() {
+    var data = window.PG.store.get(LOCAL_KEY, []);
+    return data.filter(function (it) { return Date.now() - it.at < TTL; });
+  }
+
+  function normalizeServer(rows) {
+    return rows.map(function (r) {
+      return { id: r.id, text: r.text, tag: r.tag, at: new Date(r.created_at).getTime() };
+    });
+  }
+
+  function draw(items, isLocal) {
+    counter.textContent = items.length;
+    if (!items.length) {
       list.innerHTML = '<div class="empty">Пока пусто. Оставь первую идею — она проживёт 7 дней.</div>';
       return;
     }
     list.innerHTML = '';
-    data.forEach(function (it) {
+    items.forEach(function (it) {
       var soon = TTL - (Date.now() - it.at) < 2 * DAY ? ' is-soon' : '';
       var el = document.createElement('article');
       el.className = 'idea';
@@ -140,39 +182,64 @@
         '<span class="idea__ttl' + soon + '">' + ttlLabel(it.at) + '</span></div>' +
         '<p class="idea__text"></p>' +
         '<div class="idea__bottom"><span class="tag"></span>' +
-        '<button class="link-quiet" type="button" data-del="' + it.id + '">удалить</button></div>';
+        (isLocal ? '<button class="link-quiet" type="button" data-del="' + it.id + '">удалить</button>' : '') +
+        '</div>';
       el.querySelector('.idea__text').textContent = it.text;
       el.querySelector('.tag').textContent = it.tag;
       list.appendChild(el);
     });
   }
 
-  document.getElementById('ideaForm').addEventListener('submit', function (e) {
+  function refresh() {
+    return api.load().then(function (rows) {
+      online = true;
+      dbState.textContent = 'supabase';
+      draw(normalizeServer(rows), false);
+    }).catch(function () {
+      online = false;
+      dbState.textContent = 'локально';
+      hint.innerHTML = 'База недоступна — идеи сохраняются <strong>в этом браузере</strong>. Как только связь вернётся, доска подтянет общие записи.';
+      draw(localList(), true);
+    });
+  }
+
+  form.addEventListener('submit', function (e) {
     e.preventDefault();
     var text = document.getElementById('ideaText').value.trim();
-    if (!text) return;
-    var data = fresh();
-    data.push({
-      id: 'i-' + Date.now() + '-' + Math.random().toString(16).slice(2, 6),
-      text: text,
-      tag: document.getElementById('ideaTag').value,
-      at: Date.now()
+    if (text.length < 3) return;
+    var tag = document.getElementById('ideaTag').value;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'отправляю…';
+
+    api.create(text, tag).then(function () {
+      document.getElementById('ideaText').value = '';
+      return refresh();
+    }).catch(function () {
+      var data = localList();
+      data.push({ id: 'l-' + Date.now(), text: text, tag: tag, at: Date.now() });
+      window.PG.store.set(LOCAL_KEY, data);
+      document.getElementById('ideaText').value = '';
+      online = false;
+      dbState.textContent = 'локально';
+      draw(localList(), true);
+    }).then(function () {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'отправить анонимно';
     });
-    window.PG.store.set(KEY, data);
-    document.getElementById('ideaText').value = '';
-    render();
   });
 
   list.addEventListener('click', function (e) {
     var b = e.target.closest('[data-del]');
     if (!b) return;
     var id = b.getAttribute('data-del');
-    window.PG.store.set(KEY, fresh().filter(function (it) { return it.id !== id; }));
-    render();
+    window.PG.store.set(LOCAL_KEY, localList().filter(function (it) { return it.id !== id; }));
+    draw(localList(), true);
   });
 
-  render();
-  setInterval(render, 60000);
+  refresh();
+  setInterval(function () {
+    if (online) refresh();
+  }, 60000);
 })();
 </script>
 </body>
