@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Влог — PARAGMATIK</title>
+<meta name="description" content="Влог о том, как я работаю с ИИ: задачи, ошибки, выводы. Кибербезопасность, вайбкод, учёба.">
+<meta name="theme-color" content="#07090a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Влог — PARAGMATIK">
+<meta property="og:description" content="Как я работаю с ИИ: задачи, ошибки, выводы.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='14' fill='%2307090a'/%3E%3Ctext x='50' y='70' font-family='Consolas,monospace' font-size='54' fill='%23ffb454' text-anchor='middle'%3E%3E%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержимому</a>
+
+<header class="top">
+  <div class="wrap top__inner">
+    <a class="brand" href="index.html"><b>paragmatik</b><span class="caret" aria-hidden="true"></span></a>
+    <button class="icon-btn menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="nav">меню</button>
+    <nav class="nav" id="nav" aria-label="Основная навигация">
+      <a href="index.html">главная</a>
+      <a href="vlog.html" class="is-active" aria-current="page">влог</a>
+      <a href="library.html">полка</a>
+      <a href="ideas.html">идеи</a>
+      <button class="icon-btn" type="button" id="themeBtn" aria-label="Сменить цвет терминала">цвет</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero hero--page">
+    <div class="wrap">
+      <p class="prompt"><i aria-hidden="true"></i> log stream · рабочие заметки</p>
+      <h1 class="page-title">Влог</h1>
+      <p class="typed" data-typed="как я работаю с ии: что поручаю модели, где проверяю и что из этого выходит."></p>
+      <div class="hero__meta">
+        <span class="chip">записей: <b id="postCount">0</b></span>
+        <span class="chip">темы: <b>ии · безопасность · учёба</b></span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="library__filters" id="filters" role="group" aria-label="Фильтр записей">
+        <button class="filter is-on" type="button" data-filter="all">все</button>
+        <button class="filter" type="button" data-filter="ии">ии</button>
+        <button class="filter" type="button" data-filter="безопасность">безопасность</button>
+        <button class="filter" type="button" data-filter="учёба">учёба</button>
+      </div>
+      <div class="posts" id="posts"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="panel">
+        <h3 style="margin:0 0 8px;font-size:15px;letter-spacing:.04em;text-transform:uppercase">как это работает</h3>
+        <p style="margin:0 0 10px;color:var(--dim);font-size:14px">Каждая запись — это разбор одной задачи: что просил у ИИ, что он выдал, что пришлось править руками. Без «секретных промптов» и обещаний, что модель сделает всё сама.</p>
+        <p style="margin:0;color:var(--dim);font-size:14px">Хочешь разбор по своей теме — напиши: <a href="mailto:kyky44282@gmail.com">kyky44282@gmail.com</a> или <a href="https://t.me/JackDaniels1875" target="_blank" rel="noopener">@JackDaniels1875</a>.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="statusbar">
+  <div class="wrap statusbar__inner">
+    <span><b>PARAGMATIK</b> · влог</span>
+    <span>записи выходят по мере практики · <span id="clock">--:--</span></span>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+(function () {
+  var POSTS = [
+    {
+      date: '12.12.2026',
+      num: '03',
+      title: 'вайбкод: где ИИ врёт и как это ловить',
+      text: 'Первый вывод за семестр: модель уверенно пишет то, что не работает. Спасает не «промпт получше», а проверка — тесты, логи, ручной прогон на странных данных. Сначала пару раз поймал себя на «ну выглядит же правильно», теперь любой результат прогоняю через тест до того, как поверю.',
+      tags: ['ии', 'учёба']
+    },
+    {
+      date: '09.12.2026',
+      num: '02',
+      title: 'разбор письма: где спрятан подвох',
+      text: 'Взял учебное фишинговое письмо и разобрал по шагам: домен отправителя, ссылка в кнопке, заголовки, вложения. ИИ помог быстро написать скрипт, который выдёргивает ссылки и сверяет домены, но правила «на что смотреть» пришлось формулировать самому — модель уверенно пропускала подделки с похожими буквами.',
+      tags: ['безопасность', 'ии']
+    },
+    {
+      date: '05.12.2026',
+      num: '01',
+      title: 'с чего начался этот сайт',
+      text: 'Хотел визитку, а получился терминал: портфолио, полка книг и стена идей, которые живут неделю. Собирал с ИИ: он писал блоками, я проверял вёрстку на телефоне и ломал то, что выглядело красиво, но не работало.',
+      tags: ['учёба']
+    }
+  ];
+
+  var grid = document.getElementById('posts');
+  var current = 'all';
+
+  function render() {
+    var shown = POSTS.filter(function (p) {
+      return current === 'all' || p.tags.indexOf(current) !== -1;
+    });
+    grid.innerHTML = '';
+    shown.forEach(function (p) {
+      var el = document.createElement('article');
+      el.className = 'post';
+      el.innerHTML =
+        '<div class="post__date">запись ' + p.num + '<br>' + p.date + '</div>' +
+        '<div class="post__body"><h3></h3><p></p><div class="post__tags"></div></div>';
+      el.querySelector('h3').textContent = p.title;
+      el.querySelector('p').textContent = p.text;
+      var tags = el.querySelector('.post__tags');
+      p.tags.forEach(function (t) {
+        var s = document.createElement('span');
+        s.className = 'tag';
+        s.textContent = t;
+        tags.appendChild(s);
+      });
+      grid.appendChild(el);
+    });
+    if (!shown.length) {
+      grid.innerHTML = '<div class="empty">По этой теме записей пока нет.</div>';
+    }
+    document.getElementById('postCount').textContent = POSTS.length;
+  }
+
+  document.getElementById('filters').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-filter]');
+    if (!b) return;
+    current = b.getAttribute('data-filter');
+    [].forEach.call(this.querySelectorAll('.filter'), function (x) {
+      x.classList.toggle('is-on', x === b);
+    });
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
