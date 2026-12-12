@@ -1,0 +1,752 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Имя Фамилия — дизайнер интерфейсов и фронтенд-разработчик</title>
+<meta name="description" content="Портфолио: сайты, лендинги и интерфейсы. Дизайн, вёрстка, запуск. Москва.">
+<meta name="theme-color" content="#0d1014">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Имя Фамилия — дизайнер интерфейсов и фронтенд-разработчик">
+<meta property="og:description" content="Сайты, лендинги и интерфейсы: от структуры до запуска.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230d1014'/%3E%3Ctext x='50' y='68' font-family='Georgia,serif' font-size='52' fill='%23e5a13c' text-anchor='middle'%3EИ%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0d1014;
+    --bg-soft: #131820;
+    --line: #242b35;
+    --text: #e9e5dd;
+    --muted: #96a0ad;
+    --accent: #e5a13c;
+    --accent-dim: rgba(229, 161, 60, 0.12);
+    --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --wrap: 1080px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    background-image: radial-gradient(680px 420px at 82% -8%, rgba(229, 161, 60, 0.10), transparent 70%);
+    background-repeat: no-repeat;
+  }
+
+  a { color: inherit; }
+
+  img { max-width: 100%; display: block; }
+
+  .wrap {
+    width: 100%;
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  .skip {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background: var(--accent);
+    color: #14100a;
+    padding: 10px 16px;
+    z-index: 100;
+  }
+  .skip:focus { left: 12px; top: 12px; }
+
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(13, 16, 20, 0.82);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 66px;
+  }
+
+  .brand {
+    font-family: var(--serif);
+    font-size: 19px;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .brand span { color: var(--accent); }
+
+  .nav { display: flex; align-items: center; gap: 26px; }
+
+  .nav > a:not(.header__cta) {
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 6px 0;
+    border-bottom: 1px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .nav > a:not(.header__cta):hover,
+  .nav > a:not(.header__cta):focus-visible { color: var(--text); border-bottom-color: var(--accent); }
+
+  .header__cta {
+    display: inline-flex;
+    align-items: center;
+    font-size: 14px;
+    line-height: 1;
+    text-decoration: none;
+    color: var(--accent);
+    border: 1px solid rgba(229, 161, 60, 0.45);
+    border-radius: 999px;
+    padding: 11px 18px;
+    white-space: nowrap;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .header__cta:hover,
+  .header__cta:focus-visible { background: var(--accent); color: #14100a; }
+
+  .menu-btn {
+    display: none;
+    align-items: center;
+    gap: 9px;
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    padding: 8px 16px;
+    cursor: pointer;
+  }
+
+  .menu-btn__bar,
+  .menu-btn__bar::before,
+  .menu-btn__bar::after {
+    display: block;
+    width: 16px;
+    height: 1px;
+    background: var(--text);
+    content: "";
+    position: relative;
+  }
+  .menu-btn__bar::before { position: absolute; top: -5px; }
+  .menu-btn__bar::after { position: absolute; top: 5px; }
+
+  main { display: block; }
+
+  .hero { padding: clamp(64px, 11vw, 128px) 0 clamp(48px, 7vw, 84px); }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 26px;
+  }
+
+  .eyebrow::after {
+    content: "";
+    height: 1px;
+    width: 64px;
+    background: var(--accent);
+    opacity: 0.7;
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(2.7rem, 8.4vw, 6.2rem);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    margin: 0 0 22px;
+    max-width: 14ch;
+  }
+
+  .role {
+    font-size: clamp(1.02rem, 2vw, 1.28rem);
+    color: var(--accent);
+    margin: 0 0 20px;
+    max-width: 46ch;
+    text-wrap: balance;
+  }
+
+  .lead {
+    font-size: clamp(1rem, 1.5vw, 1.12rem);
+    color: var(--muted);
+    max-width: 56ch;
+    margin: 0 0 36px;
+  }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font: inherit;
+    font-size: 15px;
+    line-height: 1;
+    padding: 15px 24px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.18s, background 0.2s, border-color 0.2s, color 0.2s;
+  }
+
+  .btn:active { transform: translateY(1px); }
+
+  .btn--primary { background: var(--accent); color: #14100a; font-weight: 600; }
+  .btn--primary:hover { background: #f0b159; }
+
+  .btn--ghost { border-color: var(--line); color: var(--text); background: transparent; }
+  .btn--ghost:hover { border-color: var(--muted); }
+
+  .btn:focus-visible,
+  .header__cta:focus-visible,
+  .nav a:focus-visible,
+  .menu-btn:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .section { padding: clamp(46px, 7vw, 82px) 0; border-top: 1px solid var(--line); }
+
+  .section__head {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 20px;
+    align-items: baseline;
+    margin-bottom: clamp(28px, 4vw, 44px);
+  }
+
+  .section__num {
+    font-family: var(--serif);
+    font-size: 15px;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+  }
+
+  h2 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(1.6rem, 3.6vw, 2.4rem);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: clamp(28px, 5vw, 64px);
+    align-items: start;
+  }
+
+  .prose p { margin: 0 0 18px; max-width: 62ch; color: #d5d0c7; }
+  .prose p:last-child { margin-bottom: 0; }
+
+  .facts { border-top: 1px solid var(--line); }
+
+  .fact {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 15px;
+  }
+
+  .fact dt { color: var(--muted); }
+  .fact dd { margin: 0; text-align: right; }
+
+  .list { border-top: 1px solid var(--line); }
+
+  .item {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 20px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .item__num {
+    font-family: var(--serif);
+    font-size: 15px;
+    color: var(--accent);
+    padding-top: 3px;
+  }
+
+  .item h3 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 1.35rem;
+    margin: 0 0 8px;
+  }
+
+  .item p { margin: 0; color: var(--muted); max-width: 58ch; font-size: 16px; }
+
+  .project {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: clamp(20px, 3vw, 36px);
+    padding: 30px 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .project:first-of-type { border-top: 1px solid var(--line); }
+
+  .project__thumb {
+    aspect-ratio: 16 / 10;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(120% 120% at 12% 8%, rgba(229, 161, 60, 0.30), transparent 55%),
+      linear-gradient(150deg, #1a212b, #0f141a 70%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: border-color 0.25s, transform 0.25s;
+  }
+
+  .project__thumb span {
+    font-family: var(--serif);
+    font-size: 2.6rem;
+    color: rgba(233, 229, 221, 0.62);
+    letter-spacing: 0.04em;
+  }
+
+  .project:hover .project__thumb { border-color: rgba(229, 161, 60, 0.55); transform: translateY(-2px); }
+
+  .project h3 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+    margin: 0 0 10px;
+  }
+
+  .project p { margin: 0 0 16px; color: var(--muted); max-width: 54ch; font-size: 16px; }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+
+  .tags li {
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 12px;
+  }
+
+  .timeline { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+
+  .timeline li {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .timeline .years { color: var(--accent); font-size: 14px; letter-spacing: 0.04em; padding-top: 2px; }
+  .timeline .what strong { display: block; font-weight: 500; margin-bottom: 4px; }
+  .timeline .what span { color: var(--muted); font-size: 15px; }
+
+  .contact { padding-bottom: clamp(46px, 7vw, 90px); }
+
+  .contact__grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: clamp(28px, 5vw, 64px);
+    align-items: start;
+  }
+
+  .mail {
+    font-family: var(--serif);
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    line-height: 1.2;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(229, 161, 60, 0.5);
+    padding-bottom: 4px;
+    word-break: break-word;
+    display: inline-block;
+    margin: 6px 0 30px;
+  }
+
+  .mail:hover { border-bottom-color: var(--accent); }
+
+  .socials { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  .socials a {
+    font-size: 14px;
+    text-decoration: none;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 9px 18px;
+    color: #cfc9bf;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .socials a:hover { border-color: var(--accent); color: var(--text); }
+
+  .note { font-size: 14px; color: var(--muted); margin: 22px 0 0; max-width: 44ch; }
+
+  .copied {
+    font-size: 13px;
+    color: var(--accent);
+    margin-left: 12px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .copied.is-on { opacity: 1; }
+
+  .footer {
+    border-top: 1px solid var(--line);
+    padding: 26px 0 40px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .footer__inner { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; }
+
+  .js .reveal { opacity: 0; transform: translateY(14px); }
+  .js .reveal.is-in { opacity: 1; transform: none; transition: opacity 0.6s ease, transform 0.6s ease; }
+
+  @media (max-width: 860px) {
+    .cols, .contact__grid { grid-template-columns: 1fr; }
+    .project { grid-template-columns: 1fr; }
+    .project__thumb { max-width: 460px; }
+  }
+
+  @media (max-width: 720px) {
+    body { font-size: 16px; }
+    .menu-btn { display: inline-flex; }
+    .header__cta { display: none; }
+    .nav {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 10px 24px 22px;
+      background: #0d1014;
+      border-bottom: 1px solid var(--line);
+    }
+    .nav.is-open { display: flex; }
+    .nav > a:not(.header__cta) { width: 100%; padding: 11px 0; font-size: 16px; border-bottom: 1px solid var(--line); }
+    .section__head, .item { grid-template-columns: 40px 1fr; gap: 14px; }
+    .timeline li { grid-template-columns: 1fr; gap: 6px; }
+    .actions .btn { width: 100%; justify-content: center; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .js .reveal { opacity: 1; transform: none; }
+    * { transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержанию</a>
+
+<header class="header">
+  <div class="wrap header__inner">
+    <a class="brand" href="#top">Имя <span>Фамилия</span></a>
+    <button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="nav">
+      <span class="menu-btn__bar" aria-hidden="true"></span>
+      Меню
+    </button>
+    <nav class="nav" id="nav" aria-label="Основная навигация">
+      <a href="#about">Обо мне</a>
+      <a href="#work">Работы</a>
+      <a href="#exp">Опыт</a>
+      <a href="#contact">Контакты</a>
+      <a class="header__cta" href="https://t.me/username" target="_blank" rel="noopener">Написать</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap">
+      <p class="eyebrow">Портфолио · 2026</p>
+      <h1>Имя Фамилия</h1>
+      <p class="role">Дизайнер интерфейсов и фронтенд‑разработчик</p>
+      <p class="lead">Собираю сайты и интерфейсы, которые понятны с первого экрана: от структуры и текстов до вёрстки и запуска. Работаю с малым бизнесом и продуктовыми командами.</p>
+      <div class="actions">
+        <a class="btn btn--primary" href="https://t.me/username" target="_blank" rel="noopener">Написать в Telegram</a>
+        <button class="btn btn--ghost" type="button" id="copyMail" data-mail="hello@example.com">Скопировать почту</button>
+        <span class="copied" id="copied" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="about">
+    <div class="wrap">
+      <div class="section__head">
+        <span class="section__num">01</span>
+        <h2>Обо мне</h2>
+      </div>
+      <div class="cols reveal">
+        <div class="prose">
+          <p>Меня зовут [Имя], и последние [N] лет я делаю цифровые продукты: сайты, лендинги и интерфейсы личных кабинетов.</p>
+          <p>Люблю, когда задача решается просто: меньше экранов, ясные тексты, быстрая загрузка. Сначала разбираюсь, зачем это бизнесу, потом рисую и верстаю.</p>
+          <p>Работаю сам, без посредников: вы обсуждаете задачу напрямую с тем, кто её делает.</p>
+        </div>
+        <dl class="facts">
+          <div class="fact"><dt>Город</dt><dd>Москва, работаю удалённо</dd></div>
+          <div class="fact"><dt>Опыт</dt><dd>[N] лет</dd></div>
+          <div class="fact"><dt>Формат</dt><dd>Проекты и долгая поддержка</dd></div>
+          <div class="fact"><dt>Языки</dt><dd>Русский, английский</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="services">
+    <div class="wrap">
+      <div class="section__head">
+        <span class="section__num">02</span>
+        <h2>Что я делаю</h2>
+      </div>
+      <div class="list reveal">
+        <div class="item">
+          <span class="item__num">01</span>
+          <div>
+            <h3>Сайты и лендинги</h3>
+            <p>От структуры и текстов до вёрстки. Адаптив под телефон, быстрая загрузка, базовая SEO-разметка.</p>
+          </div>
+        </div>
+        <div class="item">
+          <span class="item__num">02</span>
+          <div>
+            <h3>Интерфейсы</h3>
+            <p>Прототипы и дизайн в Figma: состояния кнопок, пустые экраны и ошибки — а не только красивая картинка.</p>
+          </div>
+        </div>
+        <div class="item">
+          <span class="item__num">03</span>
+          <div>
+            <h3>Вёрстка</h3>
+            <p>HTML, CSS, JavaScript. Аккуратный код, доступность, проверка в браузерах и на телефонах.</p>
+          </div>
+        </div>
+        <div class="item">
+          <span class="item__num">04</span>
+          <div>
+            <h3>Поддержка после запуска</h3>
+            <p>Правки, новые блоки, мелкие доработки — чтобы сайт не устаревал через месяц.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="work">
+    <div class="wrap">
+      <div class="section__head">
+        <span class="section__num">03</span>
+        <h2>Работы</h2>
+      </div>
+      <div class="reveal">
+        <a class="project" href="#work">
+          <div class="project__thumb"><span>РМ</span></div>
+          <div>
+            <h3>Лендинг для студии ремонта</h3>
+            <p>Одностраничник с калькулятором стоимости и заявкой, которая приходит в Telegram.</p>
+            <ul class="tags"><li>Лендинг</li><li>HTML/CSS/JS</li><li>Заявки</li></ul>
+          </div>
+        </a>
+        <a class="project" href="#work">
+          <div class="project__thumb"><span>ЛК</span></div>
+          <div>
+            <h3>Личный кабинет сервиса</h3>
+            <p>Прототип и UI: 12 экранов, дизайн-система, тёмная тема и состояния для мобильных.</p>
+            <ul class="tags"><li>UI/UX</li><li>Figma</li><li>Дизайн-система</li></ul>
+          </div>
+        </a>
+        <a class="project" href="#work">
+          <div class="project__thumb"><span>КМ</span></div>
+          <div>
+            <h3>Каталог мебели</h3>
+            <p>Каталог с фильтрами и корзиной на статике — без сервера и ежемесячных платежей.</p>
+            <ul class="tags"><li>Каталог</li><li>JavaScript</li><li>Статика</li></ul>
+          </div>
+        </a>
+      </div>
+      <p class="note">Замени три карточки на свои проекты: название, одно предложение о задаче, теги и ссылка.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exp">
+    <div class="wrap">
+      <div class="section__head">
+        <span class="section__num">04</span>
+        <h2>Опыт</h2>
+      </div>
+      <ul class="timeline reveal">
+        <li>
+          <span class="years">2024 — сейчас</span>
+          <span class="what"><strong>Фриланс</strong><span>Сайты и интерфейсы для малого бизнеса</span></span>
+        </li>
+        <li>
+          <span class="years">2022 — 2024</span>
+          <span class="what"><strong>[Название студии]</strong><span>Дизайнер интерфейсов</span></span>
+        </li>
+        <li>
+          <span class="years">2020 — 2022</span>
+          <span class="what"><strong>[Название компании]</strong><span>Верстальщик</span></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section contact" id="contact">
+    <div class="wrap">
+      <div class="section__head">
+        <span class="section__num">05</span>
+        <h2>Контакты</h2>
+      </div>
+      <div class="contact__grid reveal">
+        <div>
+          <p style="color: var(--muted); margin: 0;">Напишите, что нужно сделать и когда — отвечу в течение дня.</p>
+          <a class="mail" href="mailto:hello@example.com">hello@example.com</a>
+          <div class="socials">
+            <a href="https://t.me/username" target="_blank" rel="noopener">Telegram</a>
+            <a href="https://github.com/username" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://vk.com/username" target="_blank" rel="noopener">ВКонтакте</a>
+          </div>
+          <p class="note">Нет соцсети из списка? Удалите лишнюю ссылку — пустые кнопки на сайте не нужны.</p>
+        </div>
+        <div>
+          <dl class="facts">
+            <div class="fact"><dt>Почта</dt><dd>hello@example.com</dd></div>
+            <div class="fact"><dt>Telegram</dt><dd>@username</dd></div>
+            <div class="fact"><dt>Отвечаю</dt><dd>Пн–Пт, до 20:00 МСК</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <span>© <span id="year">2026</span> Имя Фамилия</span>
+    <span>Сделано вручную: HTML, CSS и немного JavaScript</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  document.documentElement.classList.add('js');
+
+  var btn = document.getElementById('menuBtn');
+  var nav = document.getElementById('nav');
+
+  if (btn && nav) {
+    btn.addEventListener('click', function () {
+      var open = nav.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    nav.addEventListener('click', function (e) {
+      if (e.target.tagName === 'A') {
+        nav.classList.remove('is-open');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  var copyBtn = document.getElementById('copyMail');
+  var copied = document.getElementById('copied');
+
+  function flash(text) {
+    if (!copied) return;
+    copied.textContent = text;
+    copied.classList.add('is-on');
+    window.setTimeout(function () {
+      copied.classList.remove('is-on');
+      copied.textContent = '';
+    }, 2200);
+  }
+
+  function legacyCopy(value) {
+    var area = document.createElement('textarea');
+    area.value = value;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '-1000px';
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+    document.body.removeChild(area);
+    return ok;
+  }
+
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var value = copyBtn.getAttribute('data-mail');
+      if (!value) return;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(value).then(function () {
+          flash('Почта скопирована');
+        }, function () {
+          flash(legacyCopy(value) ? 'Почта скопирована' : 'Скопируйте вручную: ' + value);
+        });
+      } else {
+        flash(legacyCopy(value) ? 'Почта скопирована' : 'Скопируйте вручную: ' + value);
+      }
+    });
+  }
+
+  var year = document.getElementById('year');
+  if (year) year.textContent = String(new Date().getFullYear());
+
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var items = [].slice.call(document.querySelectorAll('.reveal'));
+
+  if (!reduced && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add('is-in'); });
+  }
+})();
+</script>
+</body>
+</html>
