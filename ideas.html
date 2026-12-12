@@ -118,7 +118,7 @@
     },
     load: function () {
       var url = SUPABASE_URL + '/rest/v1/ideas?select=id,text,tag,created_at' +
-        '&created_at=gt.' + encodeURIComponent(api.since()) + '&order=created_at.desc&limit=200&_=' + Date.now();
+        '&created_at=gt.' + encodeURIComponent(api.since()) + '&order=created_at.desc&limit=200';
       return fetch(url, { headers: api.headers, cache: 'no-store' }).then(function (r) {
         if (!r.ok) throw new Error('http ' + r.status);
         return r.json();
