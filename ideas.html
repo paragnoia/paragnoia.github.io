@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Стена идей — PARAGMATIK</title>
+<meta name="description" content="Анонимная стена идей: предложи, что сделать или попробовать. Идея живёт 7 дней и исчезает.">
+<meta name="theme-color" content="#07090a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Стена идей — PARAGMATIK">
+<meta property="og:description" content="Анонимные идеи на 7 дней.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='14' fill='%2307090a'/%3E%3Ctext x='50' y='70' font-family='Consolas,monospace' font-size='54' fill='%23ffb454' text-anchor='middle'%3E%3E%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержимому</a>
+
+<header class="top">
+  <div class="wrap top__inner">
+    <a class="brand" href="index.html"><b>paragmatik</b><span class="caret" aria-hidden="true"></span></a>
+    <button class="icon-btn menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="nav">меню</button>
+    <nav class="nav" id="nav" aria-label="Основная навигация">
+      <a href="index.html">главная</a>
+      <a href="vlog.html">влог</a>
+      <a href="library.html">полка</a>
+      <a href="ideas.html" class="is-active" aria-current="page">идеи</a>
+      <button class="icon-btn" type="button" id="themeBtn" aria-label="Сменить цвет терминала">цвет</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero hero--page">
+    <div class="wrap">
+      <p class="prompt"><i aria-hidden="true"></i> anonymous board · ttl 7d</p>
+      <h1 class="page-title">Стена идей</h1>
+      <p class="typed" data-typed="анонимно, без имени и почты. идея держится 7 дней и исчезает — как сообщение на доске."></p>
+      <div class="hero__meta">
+        <span class="chip">живых идей: <b id="ideasCount">0</b></span>
+        <span class="chip">срок жизни: <b>7 дней</b></span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="ideas">
+        <div class="panel">
+          <form class="idea-form" id="ideaForm">
+            <div>
+              <label class="field-label" for="ideaText">идея</label>
+              <textarea id="ideaText" maxlength="400" placeholder="что стоит сделать, попробовать или переделать? напиши в двух предложениях." required data-slash-focus></textarea>
+            </div>
+            <div>
+              <label class="field-label" for="ideaTag">тема</label>
+              <select id="ideaTag">
+                <option value="код">код</option>
+                <option value="ии">ии</option>
+                <option value="безопасность">безопасность</option>
+                <option value="учёба">учёба</option>
+                <option value="жизнь">жизнь</option>
+              </select>
+            </div>
+            <button class="btn" type="submit">отправить анонимно</button>
+            <p class="hint">Пока это <strong>локальный режим</strong>: идеи видны только в этом браузере. Подключим Supabase — станут общими для всех.</p>
+          </form>
+        </div>
+        <div class="idea-list" id="ideaList"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="statusbar">
+  <div class="wrap statusbar__inner">
+    <span><b>PARAGMATIK</b> · идеи</span>
+    <span>ttl 7 дней · <span id="clock">--:--</span></span>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+(function () {
+  var DAY = 86400000;
+  var TTL = 7 * DAY;
+  var KEY = 'pg_ideas_v1';
+  var list = document.getElementById('ideaList');
+
+  function anonId(seed) {
+    var h = 2166136261;
+    for (var i = 0; i < seed.length; i++) {
+      h ^= seed.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return 'anon-' + (h >>> 0).toString(16).slice(0, 4);
+  }
+
+  function seedIfEmpty() {
+    var data = window.PG.store.get(KEY, null);
+    if (!data) {
+      var t = Date.now();
+      data = [
+        { id: 'demo-1', text: 'Сделать отдельную страницу с разбором одной фишинговой атаки по шагам.', tag: 'безопасность', at: t - 2 * DAY },
+        { id: 'demo-2', text: 'Добавить в портфолио фильтр по тегам и поиск.', tag: 'код', at: t - 5 * DAY }
+      ];
+      window.PG.store.set(KEY, data);
+    }
+    return data;
+  }
+
+  function fresh() {
+    var data = seedIfEmpty();
+    var alive = data.filter(function (it) { return Date.now() - it.at < TTL; });
+    if (alive.length !== data.length) window.PG.store.set(KEY, alive);
+    return alive.sort(function (a, b) { return b.at - a.at; });
+  }
+
+  function ttlLabel(at) {
+    var left = TTL - (Date.now() - at);
+    var days = Math.floor(left / DAY);
+    var hours = Math.floor((left % DAY) / 3600000);
+    return days >= 1 ? 'осталось ' + days + ' д' : 'осталось ' + Math.max(hours, 1) + ' ч';
+  }
+
+  function render() {
+    var data = fresh();
+    document.getElementById('ideasCount').textContent = data.length;
+    if (!data.length) {
+      list.innerHTML = '<div class="empty">Пока пусто. Оставь первую идею — она проживёт 7 дней.</div>';
+      return;
+    }
+    list.innerHTML = '';
+    data.forEach(function (it) {
+      var soon = TTL - (Date.now() - it.at) < 2 * DAY ? ' is-soon' : '';
+      var el = document.createElement('article');
+      el.className = 'idea';
+      el.innerHTML =
+        '<div class="idea__top"><span class="idea__anon">' + anonId(it.id) + '</span>' +
+        '<span class="idea__time">' + new Date(it.at).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + '</span>' +
+        '<span class="idea__ttl' + soon + '">' + ttlLabel(it.at) + '</span></div>' +
+        '<p class="idea__text"></p>' +
+        '<div class="idea__bottom"><span class="tag"></span>' +
+        '<button class="link-quiet" type="button" data-del="' + it.id + '">удалить</button></div>';
+      el.querySelector('.idea__text').textContent = it.text;
+      el.querySelector('.tag').textContent = it.tag;
+      list.appendChild(el);
+    });
+  }
+
+  document.getElementById('ideaForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var text = document.getElementById('ideaText').value.trim();
+    if (!text) return;
+    var data = fresh();
+    data.push({
+      id: 'i-' + Date.now() + '-' + Math.random().toString(16).slice(2, 6),
+      text: text,
+      tag: document.getElementById('ideaTag').value,
+      at: Date.now()
+    });
+    window.PG.store.set(KEY, data);
+    document.getElementById('ideaText').value = '';
+    render();
+  });
+
+  list.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-del]');
+    if (!b) return;
+    var id = b.getAttribute('data-del');
+    window.PG.store.set(KEY, fresh().filter(function (it) { return it.id !== id; }));
+    render();
+  });
+
+  render();
+  setInterval(render, 60000);
+})();
+</script>
+</body>
+</html>
