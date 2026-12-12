@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Стена идей — PARAGMATIK</title>
-<meta name="description" content="Анонимная стена идей: предложи, что сделать или попробовать. Идея живёт 7 дней и исчезает.">
+<meta name="description" content="Анонимная стена идей и запросов: предложи, что сделать. Идея живёт 7 дней, запрос — 90 и попадает в портфолио.">
 <meta name="theme-color" content="#050807">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Стена идей — PARAGMATIK">
-<meta property="og:description" content="Анонимные идеи на 7 дней.">
+<meta property="og:description" content="Анонимные идеи на 7 дней и запросы на 90 дней со статусами.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='14' fill='%23050807'/%3E%3Ctext x='50' y='70' font-family='Consolas,monospace' font-size='54' fill='%236ef2a0' text-anchor='middle'%3E%3E%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -32,12 +32,13 @@
 <main id="main">
   <section class="hero hero--page">
     <div class="wrap">
-      <p class="prompt"><i aria-hidden="true"></i> anonymous board · ttl 7d</p>
+      <p class="prompt"><i aria-hidden="true"></i> anonymous board · ideas 7d · requests 90d</p>
       <h1 class="page-title">Стена идей</h1>
-      <p class="typed" data-typed="анонимно, без имени и почты. идея держится 7 дней и исчезает — как сообщение на доске."></p>
+      <p class="typed" data-typed="анонимно, без имени и почты. идея живёт 7 дней, запрос — 90: беру в работу, отвечаю и закрываю."></p>
       <div class="hero__meta">
-        <span class="chip">живых идей: <b id="ideasCount">—</b></span>
-        <span class="chip">срок жизни: <b>7 дней</b></span>
+        <span class="chip">живых: <b id="ideasCount">—</b></span>
+        <span class="chip">в работе: <b id="workCount">0</b></span>
+        <span class="chip">закрыто: <b id="doneCount">0</b></span>
         <span class="chip">база: <b id="dbState">подключение…</b></span>
       </div>
     </div>
@@ -49,25 +50,41 @@
         <div class="panel">
           <form class="idea-form" id="ideaForm">
             <div>
-              <label class="field-label" for="ideaText">идея</label>
-              <textarea id="ideaText" maxlength="400" placeholder="что стоит сделать, попробовать или переделать? напиши в двух предложениях." required data-slash-focus></textarea>
+              <label class="field-label" for="ideaText">что предлагаешь</label>
+              <textarea id="ideaText" maxlength="400" placeholder="идея на подумать или запрос: что сделать, поправить, добавить." required data-slash-focus></textarea>
             </div>
-            <div>
-              <label class="field-label" for="ideaTag">тема</label>
-              <select id="ideaTag">
-                <option value="код">код</option>
-                <option value="ии">ии</option>
-                <option value="безопасность">безопасность</option>
-                <option value="учёба">учёба</option>
-                <option value="жизнь">жизнь</option>
-              </select>
+            <div class="row">
+              <div>
+                <label class="field-label" for="ideaKind">тип</label>
+                <select id="ideaKind">
+                  <option value="идея">идея — живёт 7 дней</option>
+                  <option value="запрос">запрос — живёт 90 дней</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="ideaTag">тема</label>
+                <select id="ideaTag">
+                  <option value="код">код</option>
+                  <option value="ии">ии</option>
+                  <option value="безопасность">безопасность</option>
+                  <option value="учёба">учёба</option>
+                  <option value="жизнь">жизнь</option>
+                </select>
+              </div>
             </div>
             <button class="btn" type="submit" id="ideaSubmit">отправить анонимно</button>
-            <p class="hint" id="ideaHint">Отправка идёт в общую базу Supabase: идею увидят все, но без имени и почты. Если сеть отвалится — сохранится локально.</p>
+            <p class="hint" id="ideaHint">Запрос проходит путь <strong>открыт → в обработке → закрыт</strong>. Закрытые запросы остаются на 90 дней и попадают в портфолио с пометкой «из идей».</p>
           </form>
         </div>
-        <div class="idea-list" id="ideaList">
-          <div class="empty">Загружаю доску…</div>
+
+        <div>
+          <div class="owner-bar" id="ownerBar">
+            <span id="ownerText">режим владельца выключен</span>
+            <button class="btn-mini" type="button" id="ownerBtn">войти</button>
+          </div>
+          <div class="idea-list" id="ideaList">
+            <div class="empty">Загружаю доску…</div>
+          </div>
         </div>
       </div>
     </div>
@@ -76,9 +93,9 @@
   <section>
     <div class="wrap">
       <div class="panel">
-        <h3 style="margin:0 0 8px;font-size:15px;letter-spacing:.04em;text-transform:uppercase">правила доски</h3>
-        <p style="margin:0 0 8px;color:var(--dim);font-size:14px">Никаких имён, ссылок на профили и личных данных — только идея. Записи старше недели не показываются и не возвращаются.</p>
-        <p style="margin:0;color:var(--dim);font-size:14px">Мусор и оскорбления удаляю вручную. Хочешь предложить что-то большое — пиши в <a href="https://t.me/JackDaniels1875" target="_blank" rel="noopener">telegram</a>.</p>
+        <h3 style="margin:0 0 8px;font-size:15px;letter-spacing:.04em;text-transform:uppercase">как это работает</h3>
+        <p style="margin:0 0 8px;color:var(--dim);font-size:14px"><b style="color:var(--acc)">идея</b> — мысль на подумать, висит неделю и растворяется. <b style="color:var(--acc)">запрос</b> — конкретное предложение: его видно 90 дней, статус меняется по мере работы, ответ появляется прямо под текстом.</p>
+        <p style="margin:0;color:var(--dim);font-size:14px">Мусор и оскорбления удаляю вручную. Что-то большое — пиши в <a href="https://t.me/JackDaniels1875" target="_blank" rel="noopener">telegram</a>.</p>
       </div>
     </div>
   </section>
@@ -87,7 +104,7 @@
 <div class="statusbar">
   <div class="wrap statusbar__inner">
     <span><b>PARAGMATIK</b> · идеи</span>
-    <span>ttl 7 дней · <span id="clock">--:--</span></span>
+    <span>ttl 7 / 90 дней · <span id="clock">--:--</span></span>
   </div>
 </div>
 
@@ -97,46 +114,64 @@
   var SUPABASE_URL = 'https://szsldgbcvvahlqbibpln.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_ZXcKLpzRaikK1V3p-1BcyQ_w0p4thbs';
   var DAY = 86400000;
-  var TTL = 7 * DAY;
-  var LOCAL_KEY = 'pg_ideas_v1';
+  var OWNER_KEY = 'pg_owner_token';
 
   var list = document.getElementById('ideaList');
   var counter = document.getElementById('ideasCount');
+  var workCount = document.getElementById('workCount');
+  var doneCount = document.getElementById('doneCount');
   var dbState = document.getElementById('dbState');
   var hint = document.getElementById('ideaHint');
   var form = document.getElementById('ideaForm');
   var submitBtn = document.getElementById('ideaSubmit');
+  var ownerBar = document.getElementById('ownerBar');
+  var ownerText = document.getElementById('ownerText');
+  var ownerBtn = document.getElementById('ownerBtn');
 
-  var api = {
-    headers: {
-      apikey: SUPABASE_KEY,
-      Authorization: 'Bearer ' + SUPABASE_KEY,
-      'Content-Type': 'application/json'
-    },
-    since: function () {
-      return new Date(Date.now() - TTL).toISOString();
-    },
-    load: function () {
-      var url = SUPABASE_URL + '/rest/v1/ideas?select=id,text,tag,created_at' +
-        '&created_at=gt.' + encodeURIComponent(api.since()) + '&order=created_at.desc&limit=200';
-      return fetch(url, { headers: api.headers, cache: 'no-store' }).then(function (r) {
-        if (!r.ok) throw new Error('http ' + r.status);
-        return r.json();
-      });
-    },
-    create: function (text, tag) {
-      return fetch(SUPABASE_URL + '/rest/v1/ideas', {
-        method: 'POST',
-        headers: Object.assign({ Prefer: 'return=representation' }, api.headers),
-        body: JSON.stringify({ text: text, tag: tag })
-      }).then(function (r) {
-        if (!r.ok) throw new Error('http ' + r.status);
-        return r.json();
-      });
-    }
+  var headers = {
+    apikey: SUPABASE_KEY,
+    Authorization: 'Bearer ' + SUPABASE_KEY,
+    'Content-Type': 'application/json'
   };
 
+  var owner = null;
+  try { owner = localStorage.getItem(OWNER_KEY); } catch (e) { owner = null; }
+
+  var items = [];
   var online = false;
+
+  function ttlFor(kind) { return (kind === 'запрос' ? 90 : 7) * DAY; }
+
+  function load() {
+    var url = SUPABASE_URL + '/rest/v1/ideas?select=id,text,tag,kind,status,created_at,reply,replied_at&order=created_at.desc&limit=200';
+    return fetch(url, { headers: headers, cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    });
+  }
+
+  function create(text, tag, kind) {
+    return fetch(SUPABASE_URL + '/rest/v1/ideas', {
+      method: 'POST',
+      headers: Object.assign({ Prefer: 'return=representation' }, headers),
+      body: JSON.stringify({ text: text, tag: tag, kind: kind })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    });
+  }
+
+  function admin(id, status, reply) {
+    if (!owner) return Promise.reject(new Error('no owner'));
+    return fetch(SUPABASE_URL + '/rest/v1/rpc/admin_idea', {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify({ p_token: owner, p_id: id, p_status: status || null, p_reply: reply || null })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return true;
+    });
+  }
 
   function anonId(seed) {
     var h = 2166136261;
@@ -147,59 +182,124 @@
     return 'anon-' + (h >>> 0).toString(16).slice(0, 4);
   }
 
-  function ttlLabel(at) {
-    var left = TTL - (Date.now() - at);
+  function ttlLabel(it) {
+    var left = ttlFor(it.kind) - (Date.now() - it.at);
     var days = Math.floor(left / DAY);
     var hours = Math.floor((left % DAY) / 3600000);
     return days >= 1 ? 'осталось ' + days + ' д' : 'осталось ' + Math.max(hours, 1) + ' ч';
   }
 
-  function localList() {
-    var data = window.PG.store.get(LOCAL_KEY, []);
-    return data.filter(function (it) { return Date.now() - it.at < TTL; });
-  }
-
-  function normalizeServer(rows) {
+  function normalize(rows) {
     return rows.map(function (r) {
-      return { id: r.id, text: r.text, tag: r.tag, at: new Date(r.created_at).getTime() };
+      return {
+        id: r.id,
+        text: r.text,
+        tag: r.tag,
+        kind: r.kind || 'идея',
+        status: r.status || 'открыт',
+        reply: r.reply || '',
+        at: new Date(r.created_at).getTime()
+      };
+    }).filter(function (it) {
+      return Date.now() - it.at < ttlFor(it.kind);
     });
   }
 
-  function draw(items, isLocal) {
+  function draw() {
     counter.textContent = items.length;
+    workCount.textContent = items.filter(function (i) { return i.status === 'в обработке'; }).length;
+    doneCount.textContent = items.filter(function (i) { return i.status === 'закрыт'; }).length;
+
     if (!items.length) {
       list.innerHTML = '<div class="empty">Пока пусто. Оставь первую идею — она проживёт 7 дней.</div>';
       return;
     }
+
     list.innerHTML = '';
-    items.forEach(function (it) {
-      var soon = TTL - (Date.now() - it.at) < 2 * DAY ? ' is-soon' : '';
+    items.forEach(function (it, index) {
+      var soon = ttlFor(it.kind) - (Date.now() - it.at) < 2 * DAY ? ' is-soon' : '';
       var el = document.createElement('article');
-      el.className = 'idea';
+      el.className = 'idea stagger';
+      el.style.animationDelay = Math.min(index * 45, 400) + 'ms';
       el.innerHTML =
-        '<div class="idea__top"><span class="idea__anon">' + anonId(it.id) + '</span>' +
-        '<span class="idea__time">' + new Date(it.at).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + '</span>' +
-        '<span class="idea__ttl' + soon + '">' + ttlLabel(it.at) + '</span></div>' +
+        '<div class="idea__top">' +
+          '<span class="idea__anon">' + anonId(it.id) + '</span>' +
+          '<span class="idea__time">' + new Date(it.at).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + '</span>' +
+          '<span class="kind-badge">' + (it.kind === 'запрос' ? 'запрос' : 'идея') + '</span>' +
+          (it.kind === 'запрос' ? '<span class="status-badge" data-s="' + it.status + '">' + it.status + '</span>' : '') +
+          '<span class="idea__ttl' + soon + '">' + ttlLabel(it) + '</span>' +
+        '</div>' +
         '<p class="idea__text"></p>' +
-        '<div class="idea__bottom"><span class="tag"></span>' +
-        (isLocal ? '<button class="link-quiet" type="button" data-del="' + it.id + '">удалить</button>' : '') +
-        '</div>';
+        '<div class="idea__bottom"><span class="tag"></span></div>';
+
       el.querySelector('.idea__text').textContent = it.text;
       el.querySelector('.tag').textContent = it.tag;
+
+      if (it.reply) {
+        var rep = document.createElement('div');
+        rep.className = 'idea__reply';
+        rep.innerHTML = '<b>ответ автора</b><p></p>';
+        rep.querySelector('p').textContent = it.reply;
+        el.appendChild(rep);
+      }
+
+      if (owner && it.kind === 'запрос') {
+        var actions = document.createElement('div');
+        actions.className = 'owner-actions';
+
+        if (it.status !== 'в обработке' && it.status !== 'закрыт') {
+          var take = document.createElement('button');
+          take.className = 'btn-mini';
+          take.type = 'button';
+          take.textContent = 'взять в работу';
+          take.addEventListener('click', function () {
+            admin(it.id, 'в обработке').then(refresh).catch(function () { alert('Не получилось: проверь токен владельца.'); });
+          });
+          actions.appendChild(take);
+        }
+
+        if (it.status !== 'закрыт') {
+          var close = document.createElement('button');
+          close.className = 'btn-mini';
+          close.type = 'button';
+          close.textContent = 'закрыть';
+          close.addEventListener('click', function () {
+            admin(it.id, 'закрыт').then(refresh).catch(function () { alert('Не получилось: проверь токен владельца.'); });
+          });
+          actions.appendChild(close);
+        }
+
+        var reply = document.createElement('button');
+        reply.className = 'btn-mini';
+        reply.type = 'button';
+        reply.textContent = it.reply ? 'изменить ответ' : 'ответить';
+        reply.addEventListener('click', function () {
+          var text = window.prompt('Ответ на запрос:', it.reply || '');
+          if (text === null) return;
+          admin(it.id, null, text.trim()).then(refresh).catch(function () { alert('Не получилось: проверь токен владельца.'); });
+        });
+        actions.appendChild(reply);
+
+        el.appendChild(actions);
+      }
+
       list.appendChild(el);
     });
   }
 
   function refresh() {
-    return api.load().then(function (rows) {
+    return load().then(function (rows) {
       online = true;
       dbState.textContent = 'supabase';
-      draw(normalizeServer(rows), false);
+      items = normalize(rows);
+      draw();
     }).catch(function () {
       online = false;
-      dbState.textContent = 'локально';
-      hint.innerHTML = 'База недоступна — идеи сохраняются <strong>в этом браузере</strong>. Как только связь вернётся, доска подтянет общие записи.';
-      draw(localList(), true);
+      dbState.textContent = 'нет связи';
+      hint.innerHTML = 'База недоступна — новые записи не отправятся. Обнови страницу, когда связь вернётся.';
+      if (!items.length) {
+        list.innerHTML = '<div class="empty">Не удалось загрузить доску. Проверь соединение и обнови страницу.</div>';
+      }
     });
   }
 
@@ -208,38 +308,50 @@
     var text = document.getElementById('ideaText').value.trim();
     if (text.length < 3) return;
     var tag = document.getElementById('ideaTag').value;
+    var kind = document.getElementById('ideaKind').value;
     submitBtn.disabled = true;
     submitBtn.textContent = 'отправляю…';
-
-    api.create(text, tag).then(function () {
+    create(text, tag, kind).then(function () {
       document.getElementById('ideaText').value = '';
       return refresh();
     }).catch(function () {
-      var data = localList();
-      data.push({ id: 'l-' + Date.now(), text: text, tag: tag, at: Date.now() });
-      window.PG.store.set(LOCAL_KEY, data);
-      document.getElementById('ideaText').value = '';
-      online = false;
-      dbState.textContent = 'локально';
-      draw(localList(), true);
+      hint.innerHTML = 'Не отправилось: база недоступна. Попробуй ещё раз через минуту.';
     }).then(function () {
       submitBtn.disabled = false;
       submitBtn.textContent = 'отправить анонимно';
     });
   });
 
-  list.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-del]');
-    if (!b) return;
-    var id = b.getAttribute('data-del');
-    window.PG.store.set(LOCAL_KEY, localList().filter(function (it) { return it.id !== id; }));
-    draw(localList(), true);
+  function updateOwnerUi() {
+    if (owner) {
+      ownerBar.classList.add('is-on');
+      ownerText.textContent = 'режим владельца: включён — можно отвечать и менять статусы';
+      ownerBtn.textContent = 'выйти';
+    } else {
+      ownerBar.classList.remove('is-on');
+      ownerText.textContent = 'режим владельца выключен';
+      ownerBtn.textContent = 'войти';
+    }
+    draw();
+  }
+
+  ownerBtn.addEventListener('click', function () {
+    if (owner) {
+      owner = null;
+      try { localStorage.removeItem(OWNER_KEY); } catch (e) {}
+      updateOwnerUi();
+      return;
+    }
+    var token = window.prompt('Токен владельца:');
+    if (!token) return;
+    owner = token.trim();
+    try { localStorage.setItem(OWNER_KEY, owner); } catch (e) {}
+    updateOwnerUi();
   });
 
+  updateOwnerUi();
   refresh();
-  setInterval(function () {
-    if (online) refresh();
-  }, 60000);
+  setInterval(function () { if (online) refresh(); }, 60000);
 })();
 </script>
 </body>
