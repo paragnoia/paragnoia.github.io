@@ -153,8 +153,8 @@
 <script>
 (function () {
   var COLORS = {
-    'работа': '#6ef2a0', 'книга': '#ffc46b', 'разделы': '#c8b6ff', 'идеи': '#7ad7ff',
-    'идея': '#7ad7ff', 'запрос': '#ff9ad5'
+    'работа': '#ff4d4d', 'книга': '#ff8a3d', 'разделы': '#c86bff', 'идеи': '#ff5fa2',
+    'идея': '#ff5fa2', 'запрос': '#ffd166'
   };
 
   var DATA = [
@@ -586,6 +586,30 @@
 
   loadIdeas();
   setInterval(loadIdeas, 60000);
+
+  function loadFeed() {
+    return fetch('feed.json', { cache: 'no-store' }).then(function (r) {
+      return r.ok ? r.json() : { items: [] };
+    }).then(function (data) {
+      (data.items || []).forEach(function (item) {
+        if (byId[item.id]) return;
+        var parent = nodes[(Math.random() * nodes.length) | 0];
+        addNode({
+          id: item.id,
+          kind: item.kind || 'раздел',
+          title: item.title,
+          desc: item.desc || '',
+          link: item.link || 'index.html',
+          meta: item.meta || {}
+        }, parent);
+      });
+      document.getElementById('statNodes').textContent = nodes.length;
+      document.getElementById('statLinks').textContent = edges.length;
+    }).catch(function () {});
+  }
+
+  loadFeed();
+  setInterval(loadFeed, 120000);
 
   window.addEventListener('resize', resize);
   resize();
