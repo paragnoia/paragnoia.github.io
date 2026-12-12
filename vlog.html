@@ -3,100 +3,109 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Влог — студия PARAGMATIK</title>
-<meta name="description" content="Влог в виде экрана студии: карта проекта, босс-файт и лента правок по дням.">
+<title>Влог — студия</title>
+<meta name="description" content="Экран студии: карта проекта, карточка босс-файта и лента правок.">
 <meta name="theme-color" content="#050807">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Влог — студия PARAGMATIK">
-<meta property="og:description" content="Экран студии: карта проекта и лента правок.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='14' fill='%23050807'/%3E%3Ctext x='50' y='70' font-family='Consolas,monospace' font-size='54' fill='%236ef2a0' text-anchor='middle'%3E%3E%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <style>
-  .studio { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; align-items: stretch; }
-  .studio__map {
-    position: relative; min-height: 460px; overflow: hidden;
+  body.studio-page { background: #040a07; }
+  body.studio-page::after { opacity: 0.22; }
+
+  .space {
+    position: fixed; inset: 0; z-index: -1; overflow: hidden;
     background:
-      radial-gradient(60% 60% at 50% 45%, rgba(110, 242, 160, 0.05), transparent 70%),
-      repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0 1px, transparent 1px 34px),
-      repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0 1px, transparent 1px 34px);
+      radial-gradient(900px 700px at 18% 12%, rgba(70, 220, 140, 0.10), transparent 60%),
+      radial-gradient(700px 600px at 82% 78%, rgba(40, 160, 120, 0.08), transparent 62%),
+      radial-gradient(500px 400px at 55% 35%, rgba(160, 255, 200, 0.05), transparent 65%),
+      #040a07;
   }
-  .studio__map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .studio__map line { stroke: rgba(110, 242, 160, 0.35); stroke-width: 1; stroke-dasharray: 4 6; animation: dash 9s linear infinite; }
-  @keyframes dash { to { stroke-dashoffset: -100; } }
+  .space i {
+    position: absolute; width: 2px; height: 2px; border-radius: 50%;
+    background: rgba(200, 255, 225, 0.75); box-shadow: 0 0 6px rgba(160, 255, 200, 0.6);
+    animation: twinkle 5s infinite;
+  }
+  @keyframes twinkle { 0%,100% { opacity: 0.25; } 50% { opacity: 0.95; } }
 
-  .node {
-    position: absolute; transform: translate(-50%, -50%);
-    font: inherit; font-size: 12px; letter-spacing: 0.08em; text-transform: lowercase;
-    color: var(--txt); background: rgba(6, 14, 11, 0.92);
-    border: 1px solid var(--line); border-radius: 4px; padding: 9px 13px;
-    cursor: pointer; transition: all 0.25s; white-space: nowrap;
-    box-shadow: 0 0 0 0 rgba(110, 242, 160, 0);
-  }
-  .node::before {
-    content: ""; position: absolute; left: -4px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px;
-    border-radius: 50%; background: var(--acc); box-shadow: 0 0 10px var(--acc);
-    opacity: 0.8; animation: nodePulse 3s infinite;
-  }
-  .node:hover, .node.is-on { border-color: var(--acc-line); color: var(--acc); box-shadow: 0 0 24px var(--acc-soft); }
-  .node small { display: block; color: var(--dim); font-size: 10px; letter-spacing: 0.04em; margin-top: 2px; }
-  @keyframes nodePulse { 0%,100% { opacity: 0.85; } 50% { opacity: 0.35; } }
+  .cell { position: relative; padding: 26px 0 40px; }
+  .crumbs { display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); margin-bottom: 18px; }
+  .crumbs b { color: var(--txt); font-weight: 500; }
+  .crumbs span { color: var(--line); }
 
-  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-  .tabs button {
+  .top-actions { position: absolute; right: 0; top: 22px; display: flex; gap: 8px; }
+  .top-actions button {
     font: inherit; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
-    background: transparent; border: 1px solid var(--line); color: var(--dim);
-    padding: 6px 10px; border-radius: 3px; transition: all 0.2s;
+    color: var(--dim); background: rgba(6, 14, 11, 0.75); border: 1px solid var(--line);
+    border-radius: 3px; padding: 8px 12px; transition: all 0.2s;
   }
-  .tabs button:hover { color: var(--txt); border-color: var(--acc-line); }
-  .tabs button.is-on { color: var(--acc); border-color: var(--acc-line); background: var(--acc-soft); }
+  .top-actions button:hover { color: var(--acc); border-color: var(--acc-line); box-shadow: 0 0 18px var(--acc-soft); }
 
-  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-  .panel-head h2 { margin: 0; font-size: 15px; letter-spacing: 0.04em; }
-  .pause { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--warn); border: 1px solid rgba(255,196,107,0.4); border-radius: 999px; padding: 2px 8px; }
+  .board { display: grid; grid-template-columns: 1fr 420px; gap: 10px; min-height: 520px; }
 
-  .preview {
-    position: relative; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 4px;
-    overflow: hidden; background: #020604; margin-bottom: 14px; cursor: pointer;
-  }
-  .preview video { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.85; }
-  .preview::after {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: repeating-linear-gradient(180deg, rgba(0,0,0,0.18) 0 1px, transparent 1px 3px);
-  }
-  .preview__play {
-    position: absolute; inset: 0; margin: auto; width: 46px; height: 46px; z-index: 2;
-    border-radius: 50%; border: 1px solid var(--acc-line); background: rgba(4, 10, 7, 0.7);
-    color: var(--acc); cursor: pointer; font-size: 15px; transition: all 0.2s;
-  }
-  .preview:hover .preview__play { box-shadow: 0 0 24px var(--acc-soft); transform: scale(1.06); }
-  .preview.is-playing .preview__play { opacity: 0; }
+  .graph { position: relative; min-height: 520px; }
+  .graph svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .graph path { fill: none; stroke: rgba(110, 242, 160, 0.28); stroke-width: 1; stroke-dasharray: 3 5; animation: flow 12s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -160; } }
 
-  .feed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; max-height: 268px; overflow: auto; }
-  .feed li {
-    border-left: 1px solid var(--line); padding: 0 0 14px 14px; position: relative;
-    animation: cardIn 0.5s both;
+  .gnode {
+    position: absolute; transform: translate(-50%, -50%);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    background: none; border: 0; cursor: pointer; font: inherit; color: var(--dim);
+    font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; padding: 0;
   }
-  .feed li::before {
-    content: ""; position: absolute; left: -3px; top: 6px; width: 5px; height: 5px; border-radius: 50%;
-    background: var(--acc); box-shadow: 0 0 8px var(--acc);
+  .gnode__box {
+    width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--line); border-radius: 6px; background: rgba(6, 14, 11, 0.85);
+    font-size: 17px; color: var(--acc); transition: all 0.25s; position: relative;
   }
-  .feed time { display: block; font-size: 10px; letter-spacing: 0.1em; color: var(--dim); text-transform: uppercase; margin-bottom: 3px; }
-  .feed p { margin: 0; font-size: 13px; color: #c8dbd1; }
-  .feed b { color: var(--acc); font-weight: 500; }
+  .gnode:hover .gnode__box, .gnode.is-on .gnode__box {
+    border-color: var(--acc-line); box-shadow: 0 0 26px var(--acc-soft); transform: translateY(-2px);
+  }
+  .gnode.is-on { color: var(--txt); }
+  .gnode__box::after {
+    content: ""; position: absolute; right: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--acc); box-shadow: 0 0 10px var(--acc); animation: twinkle 3.4s infinite;
+  }
 
-  .counters { display: flex; gap: 16px; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 11px; color: var(--dim); letter-spacing: 0.06em; }
-  .counters b { color: var(--acc); font-size: 13px; }
+  .card {
+    align-self: start; margin-top: 6px;
+    background: linear-gradient(180deg, rgba(9, 18, 14, 0.96), rgba(5, 11, 8, 0.98));
+    border: 1px solid var(--line); border-radius: 6px; padding: 16px;
+    box-shadow: 0 26px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(110, 242, 160, 0.05);
+  }
+  .card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .card__head h1 { margin: 2px 0 0; font-size: 17px; letter-spacing: 0.01em; text-transform: none; animation: none; text-shadow: none; }
+  .card__kicker { font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--dim); }
+  .pill { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--warn); border: 1px solid rgba(255,196,107,0.4); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+
+  .shot { position: relative; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: #020604; cursor: pointer; margin-bottom: 14px; }
+  .shot video { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .shot::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(180deg, rgba(0,0,0,0.2) 0 1px, transparent 1px 3px); }
+  .shot__play { position: absolute; inset: 0; margin: auto; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--acc-line); background: rgba(4,10,7,0.72); color: var(--acc); cursor: pointer; font-size: 14px; z-index: 2; transition: all 0.2s; }
+  .shot:hover .shot__play { box-shadow: 0 0 22px var(--acc-soft); }
+  .shot.is-playing .shot__play { opacity: 0; }
+
+  .log { list-style: none; margin: 0; padding: 0; max-height: 236px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+  .log li { animation: cardIn 0.45s both; }
+  .log .row { display: flex; gap: 8px; align-items: baseline; }
+  .log time { min-width: 38px; font-size: 10px; letter-spacing: 0.08em; color: var(--dim); }
+  .log p { margin: 0; font-size: 12.5px; color: #c6d9cf; line-height: 1.5; }
+  .log p b { color: var(--acc); font-weight: 500; }
+  .log .meta { font-size: 11px; color: var(--dim); margin-top: 3px; }
+
+  .card__foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 11px; color: var(--dim); }
+  .card__foot a { color: var(--acc); }
 
   @media (max-width: 900px) {
-    .studio { grid-template-columns: 1fr; }
-    .studio__map { min-height: 380px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .studio__map line, .node::before { animation: none; }
+    .board { grid-template-columns: 1fr; }
+    .graph { min-height: 340px; order: 2; }
+    .card { order: 1; margin-top: 0; }
+    .top-actions { position: static; margin-bottom: 14px; }
   }
 </style>
 </head>
-<body>
+<body class="studio-page">
+<div class="space" aria-hidden="true"><i style="left:12%;top:18%"></i><i style="left:28%;top:42%;animation-delay:.8s"></i><i style="left:47%;top:12%;animation-delay:1.6s"></i><i style="left:63%;top:58%;animation-delay:.4s"></i><i style="left:78%;top:26%;animation-delay:2.1s"></i><i style="left:88%;top:66%;animation-delay:1.2s"></i><i style="left:36%;top:78%;animation-delay:2.6s"></i><i style="left:70%;top:84%;animation-delay:1.9s"></i><i style="left:20%;top:64%;animation-delay:3.1s"></i><i style="left:56%;top:34%;animation-delay:2.3s"></i></div>
 <a class="skip" href="#main">Перейти к содержимому</a>
 
 <header class="top">
@@ -114,138 +123,106 @@
 </header>
 
 <main id="main">
-  <section class="hero hero--page">
-    <div class="wrap">
-      <p class="prompt"><i aria-hidden="true"></i> studio hall · project paused</p>
-      <h1 class="page-title">Влог</h1>
-      <p class="typed" data-typed="не лента постов, а экран студии: карта проекта, босс-файт и правки по дням."></p>
-      <div class="hero__meta">
-        <span class="chip">режим: <b>студия</b></span>
-        <span class="chip">статус: <b>на паузе</b></span>
-        <span class="chip">задач закрыто: <b id="jobsDone">4</b></span>
-      </div>
+  <div class="wrap cell">
+    <div class="crumbs"><b>seola</b><span>/</span><b>studio hall</b><span>/</span>paragomnia</div>
+
+    <div class="top-actions">
+      <button type="button" data-jump="build">смотреть рост</button>
+      <button type="button" data-jump="levels">уровни</button>
+      <button type="button" data-jump="settings">настройки</button>
     </div>
-  </section>
 
-  <section>
-    <div class="wrap">
-      <div class="tabs" role="group" aria-label="Разделы студии">
-        <button type="button" data-tab="hall" class="is-on">студия</button>
-        <button type="button" data-tab="code">код</button>
-        <button type="button" data-tab="levels">уровни</button>
-        <button type="button" data-tab="settings">настройки</button>
+    <div class="board">
+      <div class="graph" id="graph">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M28 20 C 36 30, 40 34, 47 40" />
+          <path d="M47 40 C 56 44, 62 46, 70 40" />
+          <path d="M47 40 C 44 54, 42 62, 39 72" />
+          <path d="M47 40 C 54 54, 60 62, 66 70" />
+          <path d="M39 72 C 48 76, 57 75, 66 70" />
+        </svg>
+
+        <button class="gnode is-on" type="button" style="left:28%;top:20%" data-node="seola"><span class="gnode__box">◎</span>seola</button>
+        <button class="gnode" type="button" style="left:47%;top:40%" data-node="hall"><span class="gnode__box">▣</span>studio hall</button>
+        <button class="gnode" type="button" style="left:70%;top:40%" data-node="build"><span class="gnode__box">⚙</span>builder</button>
+        <button class="gnode" type="button" style="left:39%;top:72%" data-node="code"><span class="gnode__box">&lt;/&gt;</span>code</button>
+        <button class="gnode" type="button" style="left:66%;top:70%" data-node="levels"><span class="gnode__box">◆</span>levels</button>
       </div>
 
-      <div class="studio">
-        <div class="panel studio__map" id="map">
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            <line x1="22" y1="30" x2="52" y2="46" />
-            <line x1="52" y1="46" x2="78" y2="30" />
-            <line x1="52" y1="46" x2="34" y2="72" />
-            <line x1="52" y1="46" x2="74" y2="70" />
-            <line x1="34" y1="72" x2="74" y2="70" />
-          </svg>
-
-          <button class="node" type="button" style="left:22%;top:30%" data-node="code">код<small>правила и логика</small></button>
-          <button class="node is-on" type="button" style="left:52%;top:46%" data-node="hall">студия<small>текущий проект</small></button>
-          <button class="node" type="button" style="left:78%;top:30%" data-node="levels">уровни<small>сцены и арены</small></button>
-          <button class="node" type="button" style="left:34%;top:72%" data-node="tests">тесты<small>бот-игрок</small></button>
-          <button class="node" type="button" style="left:74%;top:70%" data-node="build">билд<small>сборка и ссылки</small></button>
+      <article class="card">
+        <div class="card__head">
+          <div>
+            <div class="card__kicker">project · пауза</div>
+            <h1>Босс-файт</h1>
+          </div>
+          <span class="pill">на паузе</span>
         </div>
 
-        <div class="panel">
-          <div class="panel-head">
-            <div>
-              <div class="field-label" style="margin-bottom:4px">проект</div>
-              <h2>PARAGOMNIA — босс-файт</h2>
-            </div>
-            <span class="pause">на паузе</span>
-          </div>
-
-          <div class="preview" id="preview">
-            <video id="pv" src="vlog/01.mp4" playsinline preload="metadata" muted></video>
-            <button class="preview__play" id="pvPlay" type="button" aria-label="Показать процесс">▶</button>
-          </div>
-
-          <div class="field-label" style="margin-bottom:8px">лента правок</div>
-          <ul class="feed" id="feed">
-            <li style="animation-delay:0ms"><time>13.12</time><p><b>запись 01.</b> экран студии: проект, сцена боя и лента правок — как это выглядит в работе.</p></li>
-            <li style="animation-delay:70ms"><time>12.12</time><p>камень вокруг арены босса больше не висит в воздухе — поставил по земле.</p></li>
-            <li style="animation-delay:140ms"><time>11.12</time><p><b>фикс.</b> дверь таверны выталкивала героя сквозь пол; камера в бою тоже уезжала — поправил.</p></li>
-            <li style="animation-delay:210ms"><time>10.12</time><p>тест-бот теперь проходит бой с Warden как игрок и дожидается финальной сцены.</p></li>
-            <li style="animation-delay:280ms"><time>09.12</time><p><b>арт.</b> атаки Stone Warden пересобраны вручную, меч стал цельным.</p></li>
-          </ul>
-
-          <div class="counters">
-            <span>задач закрыто: <b id="done">4</b></span>
-            <span>связей: <b>5</b></span>
-            <span>сцена: <b>arena_02</b></span>
-          </div>
+        <div class="shot" id="shot">
+          <video id="pv" src="vlog/01.mp4" playsinline preload="metadata" muted></video>
+          <button class="shot__play" id="shotPlay" type="button" aria-label="Проиграть запись">▶</button>
         </div>
-      </div>
-    </div>
-  </section>
 
-  <section>
-    <div class="wrap">
-      <div class="panel">
-        <h3 style="margin:0 0 8px;font-size:15px;letter-spacing:.04em;text-transform:uppercase">как читать этот экран</h3>
-        <p style="margin:0 0 8px;color:var(--dim);font-size:14px">Слева — карта проекта: узлы связаны между собой, красная точка на узле значит, что там есть работа. Справа — то, что происходит в выбранном узле: превью, лента правок по дням и счётчики.</p>
-        <p style="margin:0;color:var(--dim);font-size:14px">Дальше лента будет пополняться по мере работы: одна строка — одна правка или проверка. Без «секретных промптов» и обещаний, что модель сделает всё сама.</p>
-      </div>
+        <ul class="log" id="log">
+          <li style="animation-delay:0ms"><div class="row"><time>13.12</time><p><b>запись 01.</b> экран студии: карта проекта, карточка боя и лента правок.</p></div></li>
+          <li style="animation-delay:60ms"><div class="row"><time>12.12</time><p>камни вокруг арены теперь лежат на земле, а не висят в воздухе.</p><div class="meta">арена · сцена arena_02</div></div></li>
+          <li style="animation-delay:120ms"><div class="row"><time>11.12</time><p><b>фикс.</b> дверь таверны выталкивала героя через пол, камера в бою уезжала.</p><div class="meta">камера · коллизии</div></div></li>
+          <li style="animation-delay:180ms"><div class="row"><time>10.12</time><p>тест-бот проходит бой с Warden как игрок и ждёт финальную сцену.</p><div class="meta">тесты · автопрогон</div></div></li>
+          <li style="animation-delay:240ms"><div class="row"><time>09.12</time><p><b>арт.</b> атаки Stone Warden пересобраны вручную, меч стал цельным.</p><div class="meta">анимация · модель</div></div></li>
+        </ul>
+
+        <div class="card__foot">
+          <span><b id="done">0</b> задач · 5 связей</span>
+          <a href="index.html#works">открыть проект →</a>
+        </div>
+      </article>
     </div>
-  </section>
+  </div>
 </main>
 
 <div class="statusbar">
   <div class="wrap statusbar__inner">
-    <span><b>PARAGMATIK</b> · студия</span>
-    <span>проект на паузе · <span id="clock">--:--</span></span>
+    <span><b>studio hall</b> · project paused</span>
+    <span>paragomnia · <span id="clock">--:--</span></span>
   </div>
 </div>
 
 <script src="app.js"></script>
 <script>
 (function () {
-  var tabs = document.querySelectorAll('.tabs button');
-  var nodes = document.querySelectorAll('.node');
-
-  function activate(kind) {
-    tabs.forEach(function (t) { t.classList.toggle('is-on', t.getAttribute('data-tab') === kind); });
-    nodes.forEach(function (n) { n.classList.toggle('is-on', n.getAttribute('data-node') === kind); });
-  }
-
-  tabs.forEach(function (t) {
-    t.addEventListener('click', function () { activate(t.getAttribute('data-tab')); });
-  });
-
+  var nodes = document.querySelectorAll('.gnode');
   nodes.forEach(function (n) {
-    n.addEventListener('click', function () { activate(n.getAttribute('data-node')); });
+    n.addEventListener('click', function () {
+      nodes.forEach(function (x) { x.classList.toggle('is-on', x === n); });
+    });
   });
 
-  var preview = document.getElementById('preview');
-  var video = document.getElementById('pv');
-  var play = document.getElementById('pvPlay');
+  var jumps = document.querySelectorAll('[data-jump]');
+  jumps.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var target = b.getAttribute('data-jump');
+      var node = document.querySelector('.gnode[data-node="' + target + '"]');
+      if (node) node.click();
+    });
+  });
 
-  function toggle() {
-    if (video.paused) { video.play(); preview.classList.add('is-playing'); }
-    else { video.pause(); preview.classList.remove('is-playing'); }
-  }
-
-  if (preview && video) {
-    preview.addEventListener('click', toggle);
-    video.addEventListener('ended', function () { preview.classList.remove('is-playing'); });
+  var shot = document.getElementById('shot');
+  var pv = document.getElementById('pv');
+  if (shot && pv) {
+    shot.addEventListener('click', function () {
+      if (pv.paused) { pv.play(); shot.classList.add('is-playing'); }
+      else { pv.pause(); shot.classList.remove('is-playing'); }
+    });
+    pv.addEventListener('ended', function () { shot.classList.remove('is-playing'); });
   }
 
   var done = document.getElementById('done');
   if (done) {
-    var target = parseInt(done.textContent, 10) || 0;
-    var current = 0;
-    var timer = setInterval(function () {
-      current += 1;
-      done.textContent = current;
-      if (current >= target) clearInterval(timer);
-    }, 220);
+    var i = 0, t = 4;
+    var id = setInterval(function () {
+      i++; done.textContent = i;
+      if (i >= t) clearInterval(id);
+    }, 240);
   }
 })();
 </script>
