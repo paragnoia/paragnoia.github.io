@@ -146,6 +146,19 @@
     </div>
   </section>
 
+  <section id="from-ideas" hidden>
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2><span class="idx">// 02b</span>из идей</h2>
+          <p>запросы со стены идей, которые уже закрыты и сделаны.</p>
+        </div>
+        <a class="btn btn--sm btn--ghost" href="ideas.html">на доску</a>
+      </div>
+      <div class="works" id="fromIdeas"></div>
+    </div>
+  </section>
+
   <section id="vlog">
     <div class="wrap">
       <div class="sec-head">
@@ -222,17 +235,51 @@
   var items = [].slice.call(document.querySelectorAll('.reveal'));
   if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     items.forEach(function (el) { el.classList.add('in'); });
-    return;
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          en.target.classList.add('in');
+          io.unobserve(en.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    items.forEach(function (el) { io.observe(el); });
   }
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (en) {
-      if (en.isIntersecting) {
-        en.target.classList.add('in');
-        io.unobserve(en.target);
-      }
-    });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-  items.forEach(function (el) { io.observe(el); });
+
+  var SUPABASE_URL = 'https://szsldgbcvvahlqbibpln.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_ZXcKLpzRaikK1V3p-1BcyQ_w0p4thbs';
+  var box = document.getElementById('fromIdeas');
+  var section = document.getElementById('from-ideas');
+
+  function anonId(seed) {
+    var h = 2166136261;
+    for (var i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return 'anon-' + (h >>> 0).toString(16).slice(0, 4);
+  }
+
+  if (box && section) {
+    fetch(SUPABASE_URL + '/rest/v1/ideas?select=id,text,reply,created_at&kind=eq.' + encodeURIComponent('запрос') + '&status=eq.' + encodeURIComponent('закрыт') + '&order=created_at.desc&limit=6', {
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY },
+      cache: 'no-store'
+    }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+      if (!rows.length) return;
+      section.hidden = false;
+      rows.forEach(function (row, i) {
+        var card = document.createElement('article');
+        card.className = 'work work--idea stagger';
+        card.style.animationDelay = (i * 60) + 'ms';
+        card.innerHTML =
+          '<div class="work__media"><pre>┌────┐\n│ ✓  │\n└────┘</pre></div>' +
+          '<div class="work__body"><h3></h3><p></p>' +
+          '<div class="work__foot"><span class="tag">из идей</span><span class="link-quiet"></span></div></div>';
+        card.querySelector('h3').textContent = row.text.slice(0, 60);
+        card.querySelector('p').textContent = row.reply ? row.reply : 'запрос закрыт';
+        card.querySelector('.link-quiet').textContent = anonId(row.id);
+        box.appendChild(card);
+      });
+    }).catch(function () {});
+  }
 })();
 </script>
 </body>
