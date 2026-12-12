@@ -15,7 +15,7 @@
   window.PG = { store: store };
 
   var themeBtn = document.getElementById('themeBtn');
-  var savedTheme = store.get('pg_theme', null);
+  var savedTheme = store.get('pg_theme_v2', null);
   if (savedTheme === 'amber' || savedTheme === 'green') {
     document.documentElement.setAttribute('data-theme', savedTheme);
   }
@@ -24,7 +24,7 @@
     themeBtn.addEventListener('click', function () {
       var next = document.documentElement.getAttribute('data-theme') === 'amber' ? 'green' : 'amber';
       document.documentElement.setAttribute('data-theme', next);
-      store.set('pg_theme', next);
+      store.set('pg_theme_v2', next);
     });
   }
 
