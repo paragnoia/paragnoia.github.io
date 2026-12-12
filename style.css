@@ -468,3 +468,55 @@ textarea { min-height: 96px; }
   body::after, body::before, .top, .statusbar { display: none; }
   body { background: #fff; color: #000; }
 }
+
+.status-badge {
+  font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+  border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; color: var(--dim);
+}
+.status-badge[data-s="открыт"] { color: var(--acc); border-color: var(--acc-line); background: var(--acc-soft); }
+.status-badge[data-s="в обработке"] { color: var(--warn); border-color: rgba(255, 196, 107, 0.45); animation: statusPulse 2.2s infinite; }
+.status-badge[data-s="закрыт"] { color: var(--ok); border-color: rgba(110, 242, 160, 0.35); }
+
+@keyframes statusPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 196, 107, 0); }
+  50% { box-shadow: 0 0 14px 0 rgba(255, 196, 107, 0.25); }
+}
+
+.kind-badge {
+  font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--dim); border: 1px dashed var(--line); border-radius: 3px; padding: 2px 7px;
+}
+
+.idea__reply {
+  margin-top: 12px; padding: 10px 12px; border-left: 2px solid var(--acc);
+  background: rgba(110, 242, 160, 0.05); border-radius: 0 3px 3px 0;
+  animation: fadeUp 0.4s both;
+}
+.idea__reply b { display: block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--acc); margin-bottom: 4px; }
+.idea__reply p { margin: 0; font-size: 13px; color: #cfe0d6; }
+
+.owner-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  border: 1px dashed var(--line); border-radius: 3px; padding: 10px 12px; margin-bottom: 14px;
+  font-size: 12px; color: var(--dim);
+}
+.owner-bar.is-on { border-color: var(--acc-line); color: var(--acc); }
+
+.owner-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.btn-mini {
+  font: inherit; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+  color: var(--dim); background: transparent; border: 1px solid var(--line); border-radius: 3px;
+  padding: 6px 10px; transition: all 0.2s;
+}
+.btn-mini:hover { color: var(--acc); border-color: var(--acc-line); background: var(--acc-soft); transform: translateY(-1px); }
+
+.stagger { animation: cardIn 0.5s both; }
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.99); }
+  to { opacity: 1; transform: none; }
+}
+
+.hero__meta b { transition: color 0.3s; }
+
+.work--idea .work__media { background-image: radial-gradient(120% 120% at 80% 0%, var(--acc-soft), transparent 60%), repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0 1px, transparent 1px 9px); }
+.work__from { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--acc); }
